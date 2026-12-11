@@ -1,6 +1,5 @@
 # metabolic-information-flow
 
-[![tests](https://github.com/itu-bioinformatics-database-lab/metabolic-information-flow/actions/workflows/tests.yml/badge.svg)](https://github.com/itu-bioinformatics-database-lab/metabolic-information-flow/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)
 
@@ -312,9 +311,3 @@ If you use this code, please cite the article above. Citation metadata are in [`
 ## License
 
 Released under the [MIT License](LICENSE).
-
-## Contact
-
-Kaan Kara (karak26@itu.edu.tr) and Ali Cakmak (ali.cakmak@itu.edu.tr),
-Istanbul Technical University. Questions and bug reports are welcome through
-[GitHub issues](https://github.com/itu-bioinformatics-database-lab/metabolic-information-flow/issues).
