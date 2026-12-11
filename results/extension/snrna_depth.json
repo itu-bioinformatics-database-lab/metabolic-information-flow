@@ -1,0 +1,142 @@
+{
+ "vascular": {
+  "n_individuals": 97,
+  "n_genes": 18745,
+  "cogdx": {
+   "1": 34,
+   "4": 30,
+   "2": 26,
+   "5": 4,
+   "6": 2,
+   "3": 1
+  },
+  "loglib_AD_minus_NCI_median": -0.08993701660443953,
+  "loglib_AD_vs_NCI_p": 0.15580003367859963,
+  "lognuc_AD_minus_NCI_median": -0.023677816065950985,
+  "lognuc_AD_vs_NCI_p": 0.5668810689672097,
+  "loglib_MCI_minus_NCI_median": -0.020923010491065597,
+  "loglib_MCI_vs_NCI_p": 0.4972951631542071,
+  "lognuc_MCI_minus_NCI_median": 0.03167133268089395,
+  "lognuc_MCI_vs_NCI_p": 0.25360277605504344
+ },
+ "astrocyte": {
+  "n_individuals": 435,
+  "n_genes": 19874,
+  "cogdx": {
+   "1.0": 150,
+   "4.0": 141,
+   "2.0": 104,
+   "5.0": 21,
+   "6.0": 14,
+   "3.0": 5
+  },
+  "loglib_AD_minus_NCI_median": -0.026872342417661343,
+  "loglib_AD_vs_NCI_p": 0.36675096558402254,
+  "lognuc_AD_minus_NCI_median": -0.024848301399411188,
+  "lognuc_AD_vs_NCI_p": 0.42849651964706814,
+  "loglib_MCI_minus_NCI_median": -0.03095854574001855,
+  "loglib_MCI_vs_NCI_p": 0.4039719206146042,
+  "lognuc_MCI_minus_NCI_median": 0.010465640362133488,
+  "lognuc_MCI_vs_NCI_p": 0.26856003157511343
+ },
+ "microglia": {
+  "n_individuals": 420,
+  "n_genes": 19183,
+  "cogdx": {
+   "1.0": 139,
+   "4.0": 137,
+   "2.0": 104,
+   "5.0": 21,
+   "6.0": 14,
+   "3.0": 5
+  },
+  "loglib_AD_minus_NCI_median": 0.008467676931196877,
+  "loglib_AD_vs_NCI_p": 0.7779058899411454,
+  "lognuc_AD_minus_NCI_median": 0.011964792029643068,
+  "lognuc_AD_vs_NCI_p": 0.9621051102299685,
+  "loglib_MCI_minus_NCI_median": -0.06078297105103303,
+  "loglib_MCI_vs_NCI_p": 0.04853421342475659,
+  "lognuc_MCI_minus_NCI_median": -0.014814183384819213,
+  "lognuc_MCI_vs_NCI_p": 0.42447639042111274
+ },
+ "oligodendrocyte": {
+  "n_individuals": 434,
+  "n_genes": 19925,
+  "cogdx": {
+   "1.0": 148,
+   "4.0": 141,
+   "2.0": 105,
+   "5.0": 21,
+   "6.0": 14,
+   "3.0": 5
+  },
+  "loglib_AD_minus_NCI_median": 0.01838626220126116,
+  "loglib_AD_vs_NCI_p": 0.8785677633827099,
+  "lognuc_AD_minus_NCI_median": -0.011411632738454358,
+  "lognuc_AD_vs_NCI_p": 0.6583703648097003,
+  "loglib_MCI_minus_NCI_median": -0.044649067110635876,
+  "loglib_MCI_vs_NCI_p": 0.1802580535950723,
+  "lognuc_MCI_minus_NCI_median": -0.017996513265046143,
+  "lognuc_MCI_vs_NCI_p": 0.5709351704837916
+ },
+ "excitatory": {
+  "n_individuals": 436,
+  "n_genes": 20326,
+  "cogdx": {
+   "1.0": 150,
+   "4.0": 141,
+   "2.0": 105,
+   "5.0": 21,
+   "6.0": 14,
+   "3.0": 5
+  },
+  "loglib_AD_minus_NCI_median": -0.04987550050259504,
+  "loglib_AD_vs_NCI_p": 0.06465050525188763,
+  "lognuc_AD_minus_NCI_median": -0.02603685329501726,
+  "lognuc_AD_vs_NCI_p": 0.15186444020643122,
+  "loglib_MCI_minus_NCI_median": -0.04233197586840376,
+  "loglib_MCI_vs_NCI_p": 0.0021910918996518865,
+  "lognuc_MCI_minus_NCI_median": -0.024179568289450337,
+  "lognuc_MCI_vs_NCI_p": 0.06365924065721283
+ },
+ "inhibitory": {
+  "n_individuals": 436,
+  "n_genes": 20102,
+  "cogdx": {
+   "1.0": 150,
+   "4.0": 141,
+   "2.0": 105,
+   "5.0": 21,
+   "6.0": 14,
+   "3.0": 5
+  },
+  "loglib_AD_minus_NCI_median": -0.04793161671664947,
+  "loglib_AD_vs_NCI_p": 0.02432797831671585,
+  "lognuc_AD_minus_NCI_median": -0.04286222769897208,
+  "lognuc_AD_vs_NCI_p": 0.02002901931490064,
+  "loglib_MCI_minus_NCI_median": -0.07653953149567272,
+  "loglib_MCI_vs_NCI_p": 0.003846147103722743,
+  "lognuc_MCI_minus_NCI_median": -0.05105670631424353,
+  "lognuc_MCI_vs_NCI_p": 0.013690513033486857
+ },
+ "opc": {
+  "n_individuals": 428,
+  "n_genes": 19925,
+  "cogdx": {
+   "1.0": 146,
+   "4.0": 140,
+   "2.0": 103,
+   "5.0": 21,
+   "6.0": 13,
+   "3.0": 5
+  },
+  "loglib_AD_minus_NCI_median": -0.04074764865900349,
+  "loglib_AD_vs_NCI_p": 0.06746507864738577,
+  "lognuc_AD_minus_NCI_median": -0.05364806532024646,
+  "lognuc_AD_vs_NCI_p": 0.0009950573624532093,
+  "loglib_MCI_minus_NCI_median": -0.058772248329295174,
+  "loglib_MCI_vs_NCI_p": 0.05884871124353881,
+  "lognuc_MCI_minus_NCI_median": -0.01874943601283885,
+  "lognuc_MCI_vs_NCI_p": 0.44550312102676537
+ }
+}

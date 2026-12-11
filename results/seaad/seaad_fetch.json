@@ -1,0 +1,145 @@
+{
+  "time": "2026-12-11 02:46:39",
+  "source": "https://sea-ad-single-cell-profiling.s3.amazonaws.com",
+  "regions": {
+    "DFC": {
+      "prefix": "PFC/RNAseq/",
+      "n_objects_listed": 183,
+      "mode": "donors",
+      "release": "2026-06-22",
+      "n_files": 80,
+      "total_GB": 38.29,
+      "obs_columns": {
+        "donor": "Donor ID",
+        "class": "Class",
+        "subclass": "Subclass",
+        "method": "method",
+        "cognitive": "Cognitive Status",
+        "adnc": "Overall AD neuropathological Change",
+        "braak": "Braak",
+        "cerad": "CERAD score",
+        "thal": "Thal",
+        "age": "Age at Death",
+        "sex": "Sex",
+        "pmi": "PMI",
+        "severe": "Severely Affected Donor"
+      },
+      "counts": "layers/UMIs",
+      "count_candidates": [
+        "layers/UMIs",
+        "X"
+      ],
+      "layout": "csr",
+      "gene_column": "index",
+      "n_genes": 36601,
+      "nuclei_by_class_and_subclass": {
+        "None|Immune": 41553,
+        "astrocyte|Astrocyte": 97114,
+        "excitatory|L2/3 IT": 339462,
+        "excitatory|L4 IT": 66448,
+        "excitatory|L5 ET": 3678,
+        "excitatory|L5 IT": 101708,
+        "excitatory|L5/6 NP": 19053,
+        "excitatory|L6 CT": 26574,
+        "excitatory|L6 IT": 46322,
+        "excitatory|L6 IT Car3": 12108,
+        "excitatory|L6b": 17597,
+        "inhibitory|Chandelier": 14025,
+        "inhibitory|Lamp5": 52063,
+        "inhibitory|Lamp5 Lhx6": 21840,
+        "inhibitory|Pax6": 8586,
+        "inhibitory|Pvalb": 113590,
+        "inhibitory|Sncg": 21099,
+        "inhibitory|Sst": 71226,
+        "inhibitory|Sst Chodl": 1296,
+        "inhibitory|Vip": 91200,
+        "oligodendrocyte|Oligodendrocyte": 154071,
+        "opc|OPC": 28666,
+        "vascular|Endothelial": 2644,
+        "vascular|VLMC & Perivascular": 5222
+      },
+      "donor_column_matches_file_name": [
+        "True"
+      ]
+    },
+    "MTG": {
+      "prefix": "MTG/RNAseq/",
+      "n_objects_listed": 1000000,
+      "mode": "donors",
+      "release": "2026-06-22",
+      "n_files": 84,
+      "total_GB": 32.79,
+      "obs_columns": {
+        "donor": "Donor ID",
+        "class": "Class",
+        "subclass": "Subclass",
+        "method": "method",
+        "cognitive": "Cognitive Status",
+        "adnc": "Overall AD neuropathological Change",
+        "braak": "Braak",
+        "cerad": "CERAD score",
+        "thal": "Thal",
+        "age": "Age at Death",
+        "sex": "Sex",
+        "pmi": "PMI",
+        "severe": "Severely Affected Donor"
+      },
+      "counts": "layers/UMIs",
+      "count_candidates": [
+        "layers/UMIs",
+        "X"
+      ],
+      "layout": "csr",
+      "gene_column": "index",
+      "n_genes": 36601,
+      "nuclei_by_class_and_subclass": {
+        "None|Immune": 36686,
+        "astrocyte|Astrocyte": 65450,
+        "excitatory|L2/3 IT": 289940,
+        "excitatory|L4 IT": 147987,
+        "excitatory|L5 ET": 1813,
+        "excitatory|L5 IT": 105259,
+        "excitatory|L5/6 NP": 17365,
+        "excitatory|L6 CT": 14094,
+        "excitatory|L6 IT": 37902,
+        "excitatory|L6 IT Car3": 20690,
+        "excitatory|L6b": 12289,
+        "inhibitory|Chandelier": 9464,
+        "inhibitory|Lamp5": 36966,
+        "inhibitory|Lamp5 Lhx6": 18490,
+        "inhibitory|Pax6": 7713,
+        "inhibitory|Pvalb": 78746,
+        "inhibitory|Sncg": 17296,
+        "inhibitory|Sst": 44695,
+        "inhibitory|Sst Chodl": 899,
+        "inhibitory|Vip": 89661,
+        "oligodendrocyte|Oligodendrocyte": 90578,
+        "opc|OPC": 28907,
+        "vascular|Endothelial": 1872,
+        "vascular|VLMC & Perivascular": 3932
+      },
+      "donor_column_matches_file_name": [
+        "True"
+      ]
+    }
+  },
+  "meta": {
+    "donor": {
+      "status": "ok",
+      "bytes": 45189,
+      "url": "https://cdn.prod.website-files.com/689cfbd308fa7373b604d290/68debdfdd1b8e9f8fd64dab0_sea-ad_cohort_donor_metadata_072524.xlsx"
+    },
+    "cps": {
+      "status": "ok",
+      "bytes": 63538,
+      "url": "https://cdn.prod.website-files.com/689cfbd308fa7373b604d290/6a457afa3e9ab7e81cabccb1_sea-ad_global_and_local_cps_050126.xlsx"
+    }
+  },
+  "files": {
+    "n": 164,
+    "status": {
+      "ok": 164
+    },
+    "errors": []
+  }
+}

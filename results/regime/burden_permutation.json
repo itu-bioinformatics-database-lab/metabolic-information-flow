@@ -1,0 +1,16 @@
+{
+  "burden_perm_all_pathways": {
+    "diff": 0.5584239569566768,
+    "p_one_sided": 0.047619047619047616,
+    "p_two_sided": 0.11904761904761904,
+    "n_arrangements": 42,
+    "complete_separation": false
+  },
+  "burden_perm_either_welch": {
+    "diff": 0.46985672276808,
+    "p_one_sided": 0.047619047619047616,
+    "p_two_sided": 0.07142857142857142,
+    "n_arrangements": 42,
+    "complete_separation": false
+  }
+}

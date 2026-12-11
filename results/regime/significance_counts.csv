@@ -1,0 +1,17 @@
+sig_def,Regime,n_significant,n_tested,n_breast,n_ccRCC3,n_ccRCC4,n_coad,n_pdac,n_prostat,n_AD1,n_AD2,n_MCI
+either_welch,Cancer,352,510,66,73,68,52,46,47,0,0,0
+either_welch,Neuro,64,259,0,0,0,0,0,0,23,36,5
+both_welch,Cancer,152,510,19,48,48,20,12,5,0,0,0
+both_welch,Neuro,14,259,0,0,0,0,0,0,4,9,1
+cr_welch,Cancer,217,510,32,58,59,31,20,17,0,0,0
+cr_welch,Neuro,32,259,0,0,0,0,0,0,9,21,2
+ci_welch,Cancer,287,510,53,63,57,41,38,35,0,0,0
+ci_welch,Neuro,46,259,0,0,0,0,0,0,18,24,4
+either_welch_bh,Cancer,309,510,61,73,66,41,33,35,0,0,0
+either_welch_bh,Neuro,16,259,0,0,0,0,0,0,4,12,0
+either_perm_bh,Cancer,327,510,64,75,65,43,41,39,0,0,0
+either_perm_bh,Neuro,27,259,0,0,0,0,0,0,7,18,2
+either_mwu_bh,Cancer,346,510,66,78,73,51,45,33,0,0,0
+either_mwu_bh,Neuro,25,259,0,0,0,0,0,0,5,20,0
+all_pathways,Cancer,510,510,88,86,88,82,82,84,0,0,0
+all_pathways,Neuro,259,259,0,0,0,0,0,0,88,83,88

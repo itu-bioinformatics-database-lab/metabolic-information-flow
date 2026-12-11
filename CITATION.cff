@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article below."
+title: "metabolic-information-flow"
+abstract: >-
+  Pipeline for the information-theoretic analysis of transcriptome-to-metabolism
+  information flow on Recon3D: pathway Compression Ratio and Canalization Index,
+  distance-resolved gene-metabolite mutual information, null models, validation,
+  independent replication (TCGA, AMP-AD, GEO), single-nucleus cell-type analysis
+  in ROSMAP and SEA-AD, dose-response, GPR-free baselines and pan-cancer survival.
+type: software
+authors:
+  - family-names: Kara
+    given-names: Kaan
+    affiliation: Istanbul Technical University
+    orcid: "https://orcid.org/0009-0007-0789-4077"
+    email: karak26@itu.edu.tr
+  - family-names: Cakmak
+    given-names: Ali
+    affiliation: Istanbul Technical University
+    orcid: "https://orcid.org/0000-0002-1382-6130"
+    email: ali.cakmak@itu.edu.tr
+repository-code: "https://github.com/itu-bioinformatics-database-lab/metabolic-information-flow"
+license: MIT
+version: 1.2.0
+keywords:
+  - metabolic networks
+  - information theory
+  - mutual information
+  - canalization
+  - multi-omics
+  - Recon3D
+  - single-nucleus RNA-seq
+  - Alzheimer's disease
+  - cancer
+preferred-citation:
+  type: article
+  title: "Topological Signatures of Biological Information Flow in Diseases"
+  authors:
+    - family-names: Kara
+      given-names: Kaan
+      orcid: "https://orcid.org/0009-0007-0789-4077"
+    - family-names: Cakmak
+      given-names: Ali
+      orcid: "https://orcid.org/0000-0002-1382-6130"
+  journal: "IEEE Transactions on Computational Biology and Bioinformatics"

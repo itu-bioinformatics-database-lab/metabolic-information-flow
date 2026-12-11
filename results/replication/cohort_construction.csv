@@ -1,0 +1,40 @@
+study,tissue,contrast,n_disease,n_control,status,layer,label_column,excluded_discovery_samples,linked_fraction,excluded_paired_specimens
+TCGA,TCGA-BRCA,tumor,150,113,used,,,,,
+TCGA,TCGA-COAD,tumor,150,41,used,,,,,
+TCGA,TCGA-HNSC,tumor,150,44,used,,,,,
+TCGA,TCGA-KICH,tumor,66,25,used,,,,,
+TCGA,TCGA-KIRC,tumor,150,72,used,,,,,
+TCGA,TCGA-KIRP,tumor,150,32,used,,,,,
+TCGA,TCGA-LIHC,tumor,150,50,used,,,,,
+TCGA,TCGA-LUAD,tumor,150,59,used,,,,,
+TCGA,TCGA-LUSC,tumor,150,51,used,,,,,
+TCGA,TCGA-PRAD,tumor,150,52,used,,,,,
+TCGA,TCGA-STAD,tumor,150,36,used,,,,,
+TCGA,TCGA-THCA,tumor,150,59,used,,,,,
+TCGA,TCGA-UCEC,tumor,150,35,used,,,,,
+ROSMAP,DLPFC,AD,58,57,used,transcriptomics,diagnosis,136.0,,
+ROSMAP,DLPFC,MCI,45,57,used,transcriptomics,diagnosis,136.0,,
+ROSMAP,DLPFC,AD,90,128,used,proteomics,diagnosis,80.0,,
+ROSMAP,DLPFC,MCI,76,128,used,proteomics,diagnosis,80.0,,
+MayoRNASeq,TCX,AD,18,58,used,transcriptomics,diagnosis,84.0,,
+MayoRNASeq,TCX,MCI,0,58,too few samples,transcriptomics,diagnosis,84.0,,
+MayoRNASeq,TCX,AD,18,9,too few samples,proteomics,diagnosis,84.0,,
+MayoRNASeq,TCX,MCI,0,9,too few samples,proteomics,diagnosis,84.0,,
+FreshMicro,microglia,AD,37,42,used,transcriptomics,diagnosis,0.0,,
+FreshMicro,microglia,MCI,2,42,too few samples,transcriptomics,diagnosis,0.0,,
+MCSA,blood,AD,1,185,too few samples,transcriptomics,diagnosis,0.0,,
+MCSA,blood,MCI,34,185,used,transcriptomics,diagnosis,0.0,,
+ACOM,organoid,AD,10,10,too few samples,transcriptomics,diagnosis,0.0,,
+ACOM,organoid,MCI,0,10,too few samples,transcriptomics,diagnosis,0.0,,
+Banner,brain,AD,98,100,used,proteomics,diagnosis,0.0,,
+Banner,brain,MCI,0,100,too few samples,proteomics,diagnosis,0.0,,
+MSBB,FP,AD,127,47,used,,,,0.999,0.0
+MSBB,FP,MCI,0,47,too few samples,,,,0.999,0.0
+MSBB,IFG,AD,124,43,used,,,,0.999,0.0
+MSBB,IFG,MCI,0,43,too few samples,,,,0.999,0.0
+MSBB,PHG,AD,112,43,used,,,,0.999,0.0
+MSBB,PHG,MCI,0,43,too few samples,,,,0.999,0.0
+MSBB,STG,AD,124,43,used,,,,0.999,0.0
+MSBB,STG,MCI,0,43,too few samples,,,,0.999,0.0
+MSBB,prefrontal_cortex,AD,9,1,too few samples,,,,0.999,0.0
+MSBB,prefrontal_cortex,MCI,0,1,too few samples,,,,0.999,0.0

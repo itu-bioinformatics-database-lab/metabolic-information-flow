@@ -1,0 +1,536 @@
+{
+  "donor_sheet_columns": [
+    "Primary Study Name",
+    "Secondary Study Name",
+    "Age at Death",
+    "Sex",
+    "Race (choice=White)",
+    "Race (choice=Black/ African American)",
+    "Race (choice=Asian)",
+    "Race (choice=American Indian/ Alaska Native)",
+    "Race (choice=Native Hawaiian or Pacific Islander)",
+    "Race (choice=Unknown or unreported)",
+    "Race (choice=Other)",
+    "specify other race",
+    "Hispanic/Latino",
+    "Highest level of education",
+    "Years of education",
+    "APOE Genotype",
+    "Cognitive Status",
+    "Age of onset cognitive symptoms",
+    "Age of Dementia diagnosis",
+    "Known head injury",
+    "Have they had neuroimaging",
+    "Consensus Clinical Dx (choice=Alzheimers disease)",
+    "Consensus Clinical Dx (choice=Alzheimers Possible/ Probable)",
+    "Consensus Clinical Dx (choice=Ataxia)",
+    "Consensus Clinical Dx (choice=Corticobasal Degeneration)",
+    "Consensus Clinical Dx (choice=Control)",
+    "Consensus Clinical Dx (choice=Dementia with Lewy Bodies/ Lewy Body Disease)",
+    "Consensus Clinical Dx (choice=Frontotemporal lobar degeneration)",
+    "Consensus Clinical Dx (choice=Huntingtons disease)",
+    "Consensus Clinical Dx (choice=Motor Neuron disease)",
+    "Consensus Clinical Dx (choice=Multiple System Atrophy)",
+    "Consensus Clinical Dx (choice=Parkinsons disease)",
+    "Consensus Clinical Dx (choice=Parkinsons Cognitive Impairment - no dementia)",
+    "Consensus Clinical Dx (choice=Parkinsons Disease Dementia)",
+    "Consensus Clinical Dx (choice=Prion)",
+    "Consensus Clinical Dx (choice=Progressive Supranuclear Palsy)",
+    "Consensus Clinical Dx (choice=Taupathy)",
+    "Consensus Clinical Dx (choice=Vascular Dementia)",
+    "Consensus Clinical Dx (choice=Unknown)",
+    "Consensus Clinical Dx (choice=Other)",
+    "If other Consensus dx, describe",
+    "Last CASI Score",
+    "Interval from last CASI in months",
+    "Last MMSE Score",
+    "Interval from last MMSE in months",
+    "Last MOCA Score",
+    "Interval from last MOCA in months",
+    "PMI",
+    "Rapid Frozen Tissue Type",
+    "Ex Vivo Imaging",
+    "Fresh Brain Weight",
+    "Brain pH",
+    "Overall AD neuropathological Change",
+    "Thal",
+    "Braak",
+    "CERAD score",
+    "Overall CAA Score",
+    "Highest Lewy Body Disease",
+    "Total Microinfarcts (not observed grossly)",
+    "Total microinfarcts in screening sections",
+    "Atherosclerosis",
+    "Arteriolosclerosis",
+    "LATE",
+    "RIN",
+    "Severely Affected Donor"
+  ],
+  "cps_sheet_columns": [],
+  "DFC": {
+    "n_donors": 80,
+    "metadata_sources": {
+      "cognitive": "objects",
+      "adnc": "objects",
+      "braak": "objects",
+      "cerad": "objects",
+      "thal": "objects",
+      "age": "objects",
+      "sex": "objects",
+      "pmi": "objects",
+      "severe": "objects"
+    },
+    "dementia": {
+      "0.0": 41,
+      "1.0": 39
+    },
+    "adnc": {
+      "3.0": 39,
+      "2.0": 20,
+      "1.0": 12,
+      "0.0": 9
+    },
+    "severe": {
+      "0.0": 71,
+      "1.0": 9
+    },
+    "trait_coverage": {
+      "dementia": 1.0,
+      "trait_adnc": 1.0,
+      "trait_braak": 1.0,
+      "trait_cerad": 1.0,
+      "trait_thal": 1.0,
+      "age": 1.0,
+      "sex": 1.0,
+      "pmi": 1.0,
+      "severe": 1.0
+    },
+    "classes": {
+      "excitatory": {
+        "n_donors": 80,
+        "n_genes": 36601,
+        "median_nuclei": 7445.5,
+        "dementia": {
+          "0.0": 41,
+          "1.0": 39
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          39,
+          41
+        ],
+        "ADNC_n": [
+          39,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          31,
+          40
+        ],
+        "loglib_dementia_minus_none_median": -0.09772046058976791,
+        "loglib_dementia_vs_none_p": 0.004252771750262799,
+        "lognuc_dementia_minus_none_median": -0.02642299124357228,
+        "lognuc_dementia_vs_none_p": 0.09780523659797997
+      },
+      "inhibitory": {
+        "n_donors": 80,
+        "n_genes": 36601,
+        "median_nuclei": 4873.0,
+        "dementia": {
+          "0.0": 41,
+          "1.0": 39
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          39,
+          41
+        ],
+        "ADNC_n": [
+          39,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          31,
+          40
+        ],
+        "loglib_dementia_minus_none_median": -0.0594883269259725,
+        "loglib_dementia_vs_none_p": 0.07654500858892187,
+        "lognuc_dementia_minus_none_median": -0.02894581490427406,
+        "lognuc_dementia_vs_none_p": 0.19544476578590153
+      },
+      "astrocyte": {
+        "n_donors": 80,
+        "n_genes": 36601,
+        "median_nuclei": 1185.0,
+        "dementia": {
+          "0.0": 41,
+          "1.0": 39
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          39,
+          41
+        ],
+        "ADNC_n": [
+          39,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          31,
+          40
+        ],
+        "loglib_dementia_minus_none_median": 0.031394866882719086,
+        "loglib_dementia_vs_none_p": 0.4299413261146531,
+        "lognuc_dementia_minus_none_median": 0.0436065955527547,
+        "lognuc_dementia_vs_none_p": 0.3121701593808327
+      },
+      "oligodendrocyte": {
+        "n_donors": 79,
+        "n_genes": 36601,
+        "median_nuclei": 1662.0,
+        "dementia": {
+          "0.0": 41,
+          "1.0": 38
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          38,
+          41
+        ],
+        "ADNC_n": [
+          38,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          31,
+          40
+        ],
+        "loglib_dementia_minus_none_median": -0.19123804784623744,
+        "loglib_dementia_vs_none_p": 0.01688299330464079,
+        "lognuc_dementia_minus_none_median": -0.13494338346913004,
+        "lognuc_dementia_vs_none_p": 0.02760676548232765
+      },
+      "opc": {
+        "n_donors": 80,
+        "n_genes": 36601,
+        "median_nuclei": 332.5,
+        "dementia": {
+          "0.0": 41,
+          "1.0": 39
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          39,
+          41
+        ],
+        "ADNC_n": [
+          39,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          31,
+          40
+        ],
+        "loglib_dementia_minus_none_median": -0.017091744777513185,
+        "loglib_dementia_vs_none_p": 0.2985465085972957,
+        "lognuc_dementia_minus_none_median": -0.02362304534642412,
+        "lognuc_dementia_vs_none_p": 0.3381804643893962
+      },
+      "vascular": {
+        "n_donors": 64,
+        "n_genes": 36601,
+        "median_nuclei": 98.5,
+        "dementia": {
+          "0.0": 32,
+          "1.0": 32
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          32,
+          32
+        ],
+        "ADNC_n": [
+          34,
+          16
+        ],
+        "Dementia_noSevere_n": [
+          25,
+          31
+        ],
+        "loglib_dementia_minus_none_median": 0.016043966088225226,
+        "loglib_dementia_vs_none_p": 0.9197857105217221,
+        "lognuc_dementia_minus_none_median": 0.0043430895925462565,
+        "lognuc_dementia_vs_none_p": 0.7421278422628768
+      }
+    }
+  },
+  "MTG": {
+    "n_donors": 84,
+    "metadata_sources": {
+      "cognitive": "objects",
+      "adnc": "objects",
+      "braak": "objects",
+      "cerad": "objects",
+      "thal": "objects",
+      "age": "objects",
+      "sex": "objects",
+      "pmi": "objects",
+      "severe": "objects"
+    },
+    "dementia": {
+      "0.0": 42,
+      "1.0": 42
+    },
+    "adnc": {
+      "3.0": 42,
+      "2.0": 21,
+      "1.0": 12,
+      "0.0": 9
+    },
+    "severe": {
+      "0.0": 73,
+      "1.0": 11
+    },
+    "trait_coverage": {
+      "dementia": 1.0,
+      "trait_adnc": 1.0,
+      "trait_braak": 1.0,
+      "trait_cerad": 1.0,
+      "trait_thal": 1.0,
+      "age": 1.0,
+      "sex": 1.0,
+      "pmi": 1.0,
+      "severe": 1.0
+    },
+    "classes": {
+      "excitatory": {
+        "n_donors": 84,
+        "n_genes": 36601,
+        "median_nuclei": 7834.0,
+        "dementia": {
+          "0.0": 42,
+          "1.0": 42
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          42,
+          42
+        ],
+        "ADNC_n": [
+          42,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          32,
+          41
+        ],
+        "loglib_dementia_minus_none_median": -0.10886390810201974,
+        "loglib_dementia_vs_none_p": 0.0013828022362854344,
+        "lognuc_dementia_minus_none_median": -0.09726024723790694,
+        "lognuc_dementia_vs_none_p": 0.0015171719901772174
+      },
+      "inhibitory": {
+        "n_donors": 83,
+        "n_genes": 36601,
+        "median_nuclei": 3618.0,
+        "dementia": {
+          "0.0": 42,
+          "1.0": 41
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          41,
+          42
+        ],
+        "ADNC_n": [
+          41,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          32,
+          41
+        ],
+        "loglib_dementia_minus_none_median": -0.19876912487360698,
+        "loglib_dementia_vs_none_p": 0.006030213070432301,
+        "lognuc_dementia_minus_none_median": -0.12476128724503655,
+        "lognuc_dementia_vs_none_p": 0.009188231692911221
+      },
+      "astrocyte": {
+        "n_donors": 84,
+        "n_genes": 36601,
+        "median_nuclei": 667.5,
+        "dementia": {
+          "0.0": 42,
+          "1.0": 42
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          42,
+          42
+        ],
+        "ADNC_n": [
+          42,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          32,
+          41
+        ],
+        "loglib_dementia_minus_none_median": 0.05760845780444512,
+        "loglib_dementia_vs_none_p": 0.600734478946497,
+        "lognuc_dementia_minus_none_median": 0.01637681344405939,
+        "lognuc_dementia_vs_none_p": 0.6741412154235653
+      },
+      "oligodendrocyte": {
+        "n_donors": 81,
+        "n_genes": 36601,
+        "median_nuclei": 903.0,
+        "dementia": {
+          "0.0": 42,
+          "1.0": 39
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          39,
+          42
+        ],
+        "ADNC_n": [
+          39,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          31,
+          41
+        ],
+        "loglib_dementia_minus_none_median": -0.18595373043619023,
+        "loglib_dementia_vs_none_p": 0.06883172038755839,
+        "lognuc_dementia_minus_none_median": -0.2402815013420443,
+        "lognuc_dementia_vs_none_p": 0.01275105458274435
+      },
+      "opc": {
+        "n_donors": 82,
+        "n_genes": 36601,
+        "median_nuclei": 327.5,
+        "dementia": {
+          "0.0": 42,
+          "1.0": 40
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          40,
+          42
+        ],
+        "ADNC_n": [
+          40,
+          21
+        ],
+        "Dementia_noSevere_n": [
+          31,
+          41
+        ],
+        "loglib_dementia_minus_none_median": -0.020885392712332695,
+        "loglib_dementia_vs_none_p": 0.28395936757679874,
+        "lognuc_dementia_minus_none_median": -0.1528120459407769,
+        "lognuc_dementia_vs_none_p": 0.004796841550609843
+      },
+      "vascular": {
+        "n_donors": 48,
+        "n_genes": 36601,
+        "median_nuclei": 77.5,
+        "dementia": {
+          "1.0": 27,
+          "0.0": 21
+        },
+        "covariates": [
+          "age",
+          "sex",
+          "pmi",
+          "loglib",
+          "lognuc"
+        ],
+        "Dementia_n": [
+          27,
+          21
+        ],
+        "ADNC_n": [
+          25,
+          12
+        ],
+        "Dementia_noSevere_n": [
+          20,
+          20
+        ],
+        "loglib_dementia_minus_none_median": -0.025746309427685077,
+        "loglib_dementia_vs_none_p": 0.7238596808258113,
+        "lognuc_dementia_minus_none_median": -0.034762106259211834,
+        "lognuc_dementia_vs_none_p": 0.9502614579039945
+      }
+    }
+  }
+}

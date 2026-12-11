@@ -1,0 +1,181 @@
+Regime,Pathway,M,scope
+Cancer,Linoleate metabolism,3.5341352010742106,all_pathways
+Cancer,Inositol phosphate metabolism,3.5226947003348883,all_pathways
+Cancer,Arachidonic acid metabolism,3.374735105604037,all_pathways
+Cancer,Propanoate metabolism,3.2780732900863856,all_pathways
+Cancer,Biotin metabolism,3.2244207494901556,all_pathways
+Cancer,Vitamin D metabolism,3.018152660425492,all_pathways
+Cancer,Thiamine metabolism,2.861913651877498,all_pathways
+Cancer,Lysine metabolism,2.772332680238607,all_pathways
+Cancer,Pyruvate metabolism,2.6577191443658648,all_pathways
+Cancer,Sphingolipid metabolism,2.6393150200749536,all_pathways
+Cancer,Exchange/demand reaction,2.370790301738295,all_pathways
+Cancer,D-alanine metabolism,2.3194988151830778,all_pathways
+Cancer,Glutathione metabolism,2.101899238690202,all_pathways
+Cancer,Heme degradation,1.943167769369933,all_pathways
+Cancer,Androgen and estrogen synthesis and metabolism,1.9010851312125983,all_pathways
+Cancer,Pyrimidine synthesis,1.7383707013438698,all_pathways
+Cancer,Glyoxylate and dicarboxylate metabolism,1.6926527259495892,all_pathways
+Cancer,Cytochrome metabolism,1.6587038497206321,all_pathways
+Cancer,O-glycan metabolism,1.5782664325226474,all_pathways
+Cancer,Vitamin A metabolism,1.519866655866418,all_pathways
+Cancer,Methionine and cysteine metabolism,1.4572764604424127,all_pathways
+Cancer,Miscellaneous,1.4438444669152732,all_pathways
+Cancer,Keratan sulfate synthesis,1.4161539488973596,all_pathways
+Cancer,Galactose metabolism,1.3437908697096932,all_pathways
+Cancer,Beta-Alanine metabolism,1.332005291366702,all_pathways
+Cancer,Hyaluronan metabolism,1.278276234317591,all_pathways
+Cancer,Nucleotide interconversion,1.2418599433733144,all_pathways
+Cancer,Glycolysis/gluconeogenesis,1.2311795264511318,all_pathways
+Cancer,N-glycan synthesis,1.185456023907405,all_pathways
+Cancer,Glutamate metabolism,1.149218291155283,all_pathways
+Cancer,NAD metabolism,1.089256144001138,all_pathways
+Cancer,ROS detoxification,1.0891125038266698,all_pathways
+Cancer,Leukotriene metabolism,1.0701335628356716,all_pathways
+Cancer,Vitamin C metabolism,1.0596663987855532,all_pathways
+Cancer,Cholesterol metabolism,1.0515391982896471,all_pathways
+Cancer,Fatty acid synthesis,1.0466270513060052,all_pathways
+Cancer,Folate metabolism,0.9274327456045407,all_pathways
+Cancer,Vitamin B2 metabolism,0.9166691962697282,all_pathways
+Cancer,Triacylglycerol synthesis,0.9005270164842586,all_pathways
+Cancer,"Transport, extracellular",0.8904781033365762,all_pathways
+Cancer,Phenylalanine metabolism,0.8696872077781005,all_pathways
+Cancer,Fructose and mannose metabolism,0.8500836147209686,all_pathways
+Cancer,Tetrahydrobiopterin metabolism,0.8327018387996675,all_pathways
+Cancer,CoA synthesis,0.7941074615626257,all_pathways
+Cancer,Heme synthesis,0.7537462316308171,all_pathways
+Cancer,Pyrimidine catabolism,0.7509123831201728,all_pathways
+Cancer,Heparan sulfate degradation,0.7490233088074074,all_pathways
+Cancer,Keratan sulfate degradation,0.7403448636030433,all_pathways
+Cancer,Glycerophospholipid metabolism,0.7365467373516758,all_pathways
+Cancer,"Valine, leucine, and isoleucine metabolism",0.7206287237926569,all_pathways
+Cancer,Taurine and hypotaurine metabolism,0.7124912009006463,all_pathways
+Cancer,Aminosugar metabolism,0.6900263317498098,all_pathways
+Cancer,Fatty acid oxidation,0.6787675428174834,all_pathways
+Cancer,Phosphatidylinositol phosphate metabolism,0.6713814268880997,all_pathways
+Cancer,Pentose phosphate pathway,0.6586136119445299,all_pathways
+Cancer,CoA catabolism,0.6571778414040562,all_pathways
+Cancer,Chondroitin synthesis,0.6391867070999955,all_pathways
+Cancer,Chondroitin sulfate degradation,0.6352879343864605,all_pathways
+Cancer,Arginine and proline metabolism,0.5807274054422314,all_pathways
+Cancer,Eicosanoid metabolism,0.5584348061841883,all_pathways
+Cancer,Tryptophan metabolism,0.5461790967080614,all_pathways
+Cancer,"Glycine, serine, alanine, and threonine metabolism",0.5418748537549022,all_pathways
+Cancer,Histidine metabolism,0.5276933176106905,all_pathways
+Cancer,Alanine and aspartate metabolism,0.5147026788604692,all_pathways
+Cancer,N-glycan degradation,0.4997470442019019,all_pathways
+Cancer,Tyrosine metabolism,0.4729244429705685,all_pathways
+Cancer,N-glycan metabolism,0.44787405696175964,all_pathways
+Cancer,Glycosphingolipid metabolism,0.4443212088923616,all_pathways
+Cancer,"Transport, golgi apparatus",0.4438325849131732,all_pathways
+Cancer,Squalene and cholesterol synthesis,0.44046913149003264,all_pathways
+Cancer,Urea cycle,0.43706820420520587,all_pathways
+Cancer,Ubiquinone synthesis,0.43237542410629026,all_pathways
+Cancer,"Transport, mitochondrial",0.42958246127831895,all_pathways
+Cancer,"Transport, lysosomal",0.4279864404549662,all_pathways
+Cancer,"Transport, endoplasmic reticular",0.4272794566841081,all_pathways
+Cancer,Purine synthesis,0.4164864306076585,all_pathways
+Cancer,Purine catabolism,0.40436336115777505,all_pathways
+Cancer,Starch and sucrose metabolism,0.385133455321456,all_pathways
+Cancer,Steroid metabolism,0.38310359644365516,all_pathways
+Cancer,Citric acid cycle,0.3730814738380315,all_pathways
+Cancer,Oxidative phosphorylation,0.36639614301241646,all_pathways
+Cancer,Blood group synthesis,0.32903393601380426,all_pathways
+Cancer,Bile acid synthesis,0.3246585136324609,all_pathways
+Cancer,"Transport, peroxisomal",0.3237027723399803,all_pathways
+Cancer,"Transport, nuclear",0.2287132441732376,all_pathways
+Cancer,Vitamin B6 metabolism,0.20373707749006928,all_pathways
+Cancer,Drug metabolism,0.1860935007280117,all_pathways
+Cancer,Nucleotide salvage pathway,0.1202882378223303,all_pathways
+Cancer,Limonene and pinene degradation,0.12028823619217838,all_pathways
+Cancer,C5-branched dibasic acid metabolism,0.10574665174638231,all_pathways
+Cancer,Nucleotide metabolism,,all_pathways
+Cancer,Nucleotide sugar metabolism,,all_pathways
+Neuro,Vitamin D metabolism,4.9795090502043955,all_pathways
+Neuro,Biotin metabolism,2.6562659154017605,all_pathways
+Neuro,Oxidative phosphorylation,2.128133778798988,all_pathways
+Neuro,"Transport, extracellular",1.5470237269363285,all_pathways
+Neuro,Sphingolipid metabolism,1.2652777531712378,all_pathways
+Neuro,Inositol phosphate metabolism,1.1161034701907246,all_pathways
+Neuro,Nucleotide interconversion,1.1142512441137062,all_pathways
+Neuro,Fatty acid synthesis,1.0662034933899625,all_pathways
+Neuro,Arachidonic acid metabolism,1.036086409423506,all_pathways
+Neuro,Androgen and estrogen synthesis and metabolism,1.0236826364789462,all_pathways
+Neuro,CoA catabolism,0.909301732504871,all_pathways
+Neuro,Starch and sucrose metabolism,0.8805175489907985,all_pathways
+Neuro,Miscellaneous,0.8215094318492883,all_pathways
+Neuro,N-glycan degradation,0.8040110265855501,all_pathways
+Neuro,Purine catabolism,0.7564093106440183,all_pathways
+Neuro,Galactose metabolism,0.723610479309694,all_pathways
+Neuro,Phenylalanine metabolism,0.6730067974183355,all_pathways
+Neuro,Tetrahydrobiopterin metabolism,0.6430826755364578,all_pathways
+Neuro,Chondroitin sulfate degradation,0.6092951798690225,all_pathways
+Neuro,Fatty acid oxidation,0.5990760553407842,all_pathways
+Neuro,Fructose and mannose metabolism,0.5979641740397136,all_pathways
+Neuro,"Transport, mitochondrial",0.5553269204434873,all_pathways
+Neuro,Histidine metabolism,0.5452239257031237,all_pathways
+Neuro,Urea cycle,0.544505035221121,all_pathways
+Neuro,D-alanine metabolism,0.5397274383242926,all_pathways
+Neuro,Folate metabolism,0.5283973608876682,all_pathways
+Neuro,Heme synthesis,0.5190188654333013,all_pathways
+Neuro,Triacylglycerol synthesis,0.5069889687166542,all_pathways
+Neuro,Bile acid synthesis,0.5003860218439343,all_pathways
+Neuro,Heparan sulfate degradation,0.48158543114881835,all_pathways
+Neuro,Tryptophan metabolism,0.46542713956221776,all_pathways
+Neuro,Eicosanoid metabolism,0.4567426758211892,all_pathways
+Neuro,Taurine and hypotaurine metabolism,0.44937250685660546,all_pathways
+Neuro,Glycosphingolipid metabolism,0.40287845693638724,all_pathways
+Neuro,Glycerophospholipid metabolism,0.3987266462016293,all_pathways
+Neuro,Cytochrome metabolism,0.3971751165029553,all_pathways
+Neuro,Keratan sulfate degradation,0.3861351836783456,all_pathways
+Neuro,Pyruvate metabolism,0.38156144954910803,all_pathways
+Neuro,Purine synthesis,0.34444793324427586,all_pathways
+Neuro,Vitamin A metabolism,0.3440726026684897,all_pathways
+Neuro,NAD metabolism,0.3421039069745681,all_pathways
+Neuro,Drug metabolism,0.3384247090467838,all_pathways
+Neuro,Pyrimidine synthesis,0.3373494519762441,all_pathways
+Neuro,Arginine and proline metabolism,0.3341998806329802,all_pathways
+Neuro,Glycolysis/gluconeogenesis,0.33338040054542467,all_pathways
+Neuro,Glutamate metabolism,0.33124998699116726,all_pathways
+Neuro,Tyrosine metabolism,0.3296452242471681,all_pathways
+Neuro,Propanoate metabolism,0.327072551740686,all_pathways
+Neuro,Vitamin B2 metabolism,0.3202085483267771,all_pathways
+Neuro,Beta-Alanine metabolism,0.30990884612937064,all_pathways
+Neuro,Steroid metabolism,0.3082174115890807,all_pathways
+Neuro,Linoleate metabolism,0.3074794336100954,all_pathways
+Neuro,Vitamin C metabolism,0.30260406953328356,all_pathways
+Neuro,"Glycine, serine, alanine, and threonine metabolism",0.2912210923729318,all_pathways
+Neuro,Lysine metabolism,0.283664537667862,all_pathways
+Neuro,Squalene and cholesterol synthesis,0.2818466950871876,all_pathways
+Neuro,Heme degradation,0.2792847775488674,all_pathways
+Neuro,Glyoxylate and dicarboxylate metabolism,0.2678414006630573,all_pathways
+Neuro,Chondroitin synthesis,0.2652137889340552,all_pathways
+Neuro,N-glycan synthesis,0.2520952653218976,all_pathways
+Neuro,Pyrimidine catabolism,0.24917605576096102,all_pathways
+Neuro,N-glycan metabolism,0.2476831796263245,all_pathways
+Neuro,Pentose phosphate pathway,0.243239917469764,all_pathways
+Neuro,CoA synthesis,0.24126507178529744,all_pathways
+Neuro,"Transport, peroxisomal",0.24108006494150416,all_pathways
+Neuro,Leukotriene metabolism,0.2170238828723078,all_pathways
+Neuro,O-glycan metabolism,0.2021691375866994,all_pathways
+Neuro,Hyaluronan metabolism,0.20193495836626435,all_pathways
+Neuro,Aminosugar metabolism,0.19939781090960138,all_pathways
+Neuro,"Transport, lysosomal",0.1896397701166986,all_pathways
+Neuro,"Transport, golgi apparatus",0.18891104282125856,all_pathways
+Neuro,"Valine, leucine, and isoleucine metabolism",0.18433938593753493,all_pathways
+Neuro,Citric acid cycle,0.17388724020737825,all_pathways
+Neuro,"Transport, nuclear",0.16361570599848682,all_pathways
+Neuro,Cholesterol metabolism,0.16220739324171715,all_pathways
+Neuro,Methionine and cysteine metabolism,0.1619720535510969,all_pathways
+Neuro,Thiamine metabolism,0.14685587592862873,all_pathways
+Neuro,Exchange/demand reaction,0.14571449152263377,all_pathways
+Neuro,Glutathione metabolism,0.14177258375784527,all_pathways
+Neuro,Vitamin B6 metabolism,0.13616839742847306,all_pathways
+Neuro,Phosphatidylinositol phosphate metabolism,0.13442827780550007,all_pathways
+Neuro,Ubiquinone synthesis,0.13388557974808105,all_pathways
+Neuro,"Transport, endoplasmic reticular",0.13322889946653807,all_pathways
+Neuro,Alanine and aspartate metabolism,0.13214842354893433,all_pathways
+Neuro,Nucleotide salvage pathway,0.1202882362957839,all_pathways
+Neuro,Limonene and pinene degradation,0.12028823619217838,all_pathways
+Neuro,Nucleotide metabolism,,all_pathways
+Neuro,Nucleotide sugar metabolism,,all_pathways

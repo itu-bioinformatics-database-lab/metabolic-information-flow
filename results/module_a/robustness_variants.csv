@@ -1,0 +1,7 @@
+Variant,n_sig_v0,n_matched,pct_sign_preserved_dCR,pct_sign_preserved_dCI,spearman_dCR,spearman_dCI,n_sig_variant
+V1_rule_meanmax,416,416,78.12,78.85,0.7304197056976972,0.6526702662846353,400
+V3_gene_level_gpr,416,397,85.39,92.7,0.8695909998418351,0.9121562852966099,401
+V6_min3_genes_reactions,416,403,100.0,100.0,1.0,1.0,403
+V5_log_harmonized,416,416,86.3,86.06,0.6421924812303292,0.7775725282433027,410
+V2_rule_geomeanmean,416,416,74.28,75.0,0.536409906622331,0.6170339638372419,410
+V4_no_metabolite_requirement,416,416,100.0,99.52,1.0,1.0,448

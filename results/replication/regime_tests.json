@@ -1,0 +1,118 @@
+{
+  "replication": {
+    "n_tumor_cohorts": 13,
+    "n_neuro_cohorts": 7,
+    "tumor_n_positive": 10,
+    "tumor_p_sign_one_sided": 0.046142578125,
+    "tumor_n_sig_positive": 9,
+    "tumor_median_of_medians": 0.14357260662466031,
+    "neuro_n_positive": 0,
+    "neuro_p_sign_one_sided": 1.0,
+    "neuro_n_sig_positive": 0,
+    "neuro_median_of_medians": -0.0372484793429228,
+    "cliffs_delta_cohorts": 0.7142857142857143,
+    "cliffs_ci_lo": 0.27472527472527475,
+    "cliffs_ci_hi": 1.0,
+    "p_mwu_cohorts": 0.004231166150670795,
+    "unitperm_n_units": 16,
+    "unitperm_n_tumor_units": 13,
+    "unitperm_diff": 0.25327966579844347,
+    "unitperm_p_one_sided": 0.08035714285714286,
+    "unitperm_p_two_sided": 0.2571428571428571,
+    "unitperm_n_arrangements": 560
+  },
+  "all": {
+    "n_tumor_cohorts": 19,
+    "n_neuro_cohorts": 10,
+    "tumor_n_positive": 15,
+    "tumor_p_sign_one_sided": 0.00960540771484375,
+    "tumor_n_sig_positive": 12,
+    "tumor_median_of_medians": 0.14357260662466031,
+    "neuro_n_positive": 1,
+    "neuro_p_sign_one_sided": 0.9990234375,
+    "neuro_n_sig_positive": 0,
+    "neuro_median_of_medians": -0.004139718201894044,
+    "cliffs_delta_cohorts": 0.6736842105263158,
+    "cliffs_ci_lo": 0.2946052631578947,
+    "cliffs_ci_hi": 0.9766081871345029,
+    "p_mwu_cohorts": 0.001786552390086093,
+    "unitperm_n_units": 24,
+    "unitperm_n_tumor_units": 19,
+    "unitperm_diff": 0.28441855290059537,
+    "unitperm_p_one_sided": 0.07460474308300395,
+    "unitperm_p_two_sided": 0.18920572181441747,
+    "unitperm_n_arrangements": 42504
+  },
+  "extension": {
+    "ROSMAP_prot_AD": {
+      "median_dCI": 0.0011727725548258128,
+      "p_wilcoxon_dCI": 0.4006683573240364,
+      "n_sig_bh": 0
+    },
+    "ROSMAP_prot_MCI": {
+      "median_dCI": -0.009831019302089794,
+      "p_wilcoxon_dCI": 0.00019407664081042868,
+      "n_sig_bh": 0
+    },
+    "FreshMicro_tx_AD": {
+      "median_dCI": -0.2818603418412584,
+      "p_wilcoxon_dCI": 0.017941397500481283,
+      "n_sig_bh": 5
+    },
+    "MCSA_tx_MCI": {
+      "median_dCI": 0.009593487756130947,
+      "p_wilcoxon_dCI": 0.17703279569231356,
+      "n_sig_bh": 0
+    },
+    "Banner_prot_AD": {
+      "median_dCI": -0.0008177572459484583,
+      "p_wilcoxon_dCI": 0.4138496072273813,
+      "n_sig_bh": 41
+    }
+  },
+  "calibration": {
+    "n_cohorts": 29,
+    "coef_tumor": -0.10061675742888077,
+    "coef_separation": 1.129588048689519,
+    "coef_tumor_ci_lo": -0.5754097213934672,
+    "coef_tumor_ci_hi": 0.3089457220336614,
+    "coef_sep_ci_lo": -0.3686451916484381,
+    "coef_sep_ci_hi": 2.0789268020773584,
+    "rho_sep_dCI_all": 0.4793103448275861,
+    "separation_median_Cancer": 0.5834453803563233,
+    "rho_sep_dCI_Cancer": 0.14736842105263157,
+    "separation_median_Neuro": 0.27179880630402026,
+    "rho_sep_dCI_Neuro": -0.22424242424242422
+  },
+  "mapping_pooled_rho": 0.8110114432261704,
+  "mapping_pooled_sign_agreement": 0.8292020373514432,
+  "mapping_n_pairs": 2945,
+  "composition_Cancer": {
+    "n_cohorts": 19,
+    "n_adjusted_positive": 15,
+    "n_unadjusted_positive": 15,
+    "median_ratio_adjusted_to_unadjusted": 0.93254335499444,
+    "median_sign_kept_sig": 0.9452054794520548,
+    "median_rho_CI_axis": -0.11893328592381883,
+    "n_strata": 19,
+    "n_high_purity_positive": 16,
+    "n_high_ge_low": 15
+  },
+  "composition_Neuro": {
+    "n_cohorts": 11,
+    "n_adjusted_positive": 4,
+    "n_unadjusted_positive": 2,
+    "median_ratio_adjusted_to_unadjusted": 0.5826884802496153,
+    "median_sign_kept_sig": 0.9907407407407407,
+    "median_rho_CI_axis": -0.00952865001537568,
+    "n_strata": 0,
+    "n_high_purity_positive": 0,
+    "n_high_ge_low": 0
+  },
+  "paired_tcga": {
+    "n_projects": 13,
+    "n_patients": 652,
+    "n_projects_majority_positive": 11,
+    "n_projects_sign_p_lt_0.05_positive": 9
+  }
+}
