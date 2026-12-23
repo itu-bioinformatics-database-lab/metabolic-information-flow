@@ -1,4 +1,5 @@
-"""Regime-level statistics on Module A shifts (Tables S2-S4, S7, S8, Fig 7)."""
+"""Regime-level statistics on pathway shifts."""
+
 import itertools
 
 import numpy as np
@@ -135,12 +136,26 @@ def regime_tables(v0, cfg, rng):
         sig["Quadrant"] = [quadrant(x, y) for x, y in zip(sig["dCR"], sig["dCI"])]
         for reg in ("Cancer", "Neuro"):
             s = sig[sig["Regime"] == reg]
-            count_rows.append({"sig_def": sname, "Regime": reg, "n_significant": len(s),
-                               "n_tested": int((v0["Regime"] == reg).sum()),
-                               **{f"n_{c}": int((s["Cohort"] == c).sum()) for c in COHORT_ORDER if c in set(v0["Cohort"])}})
+            count_rows.append(
+                {
+                    "sig_def": sname,
+                    "Regime": reg,
+                    "n_significant": len(s),
+                    "n_tested": int((v0["Regime"] == reg).sum()),
+                    **{f"n_{c}": int((s["Cohort"] == c).sum()) for c in COHORT_ORDER if c in set(v0["Cohort"])},
+                }
+            )
             for q, cnt in s["Quadrant"].value_counts().items():
-                quad_rows.append({"sig_def": sname, "Regime": reg, "Quadrant": q, "Count": int(cnt),
-                                  "Total": len(s), "Percent": round(100 * cnt / max(len(s), 1), 2)})
+                quad_rows.append(
+                    {
+                        "sig_def": sname,
+                        "Regime": reg,
+                        "Quadrant": q,
+                        "Count": int(cnt),
+                        "Total": len(s),
+                        "Percent": round(100 * cnt / max(len(s), 1), 2),
+                    }
+                )
             for m in ("dCR", "dCI"):
                 x = s[m].dropna().values
                 if len(x) >= 2:
@@ -151,19 +166,39 @@ def regime_tables(v0, cfg, rng):
                     except ValueError:
                         pw = np.nan
                     lo, hi = boot_median_ci(x, cfg["n_bootstrap"], rng)
-                    one_rows.append({"sig_def": sname, "Regime": reg, "Metric": m, "n": len(x),
-                                     "mean": float(np.mean(x)), "median": float(np.median(x)),
-                                     "median_ci_lo": lo, "median_ci_hi": hi,
-                                     "p_ttest": float(t.pvalue), "p_wilcoxon": pw})
+                    one_rows.append(
+                        {
+                            "sig_def": sname,
+                            "Regime": reg,
+                            "Metric": m,
+                            "n": len(x),
+                            "mean": float(np.mean(x)),
+                            "median": float(np.median(x)),
+                            "median_ci_lo": lo,
+                            "median_ci_hi": hi,
+                            "p_ttest": float(t.pvalue),
+                            "p_wilcoxon": pw,
+                        }
+                    )
         c = sig[sig["Regime"] == "Cancer"]
         n = sig[sig["Regime"] == "Neuro"]
         if len(c) and len(n):
-            tab = [[int((c["Quadrant"] == "Q1_hyper_canalized").sum()), int((c["Quadrant"] != "Q1_hyper_canalized").sum())],
-                   [int((n["Quadrant"] == "Q1_hyper_canalized").sum()), int((n["Quadrant"] != "Q1_hyper_canalized").sum())]]
+            tab = [
+                [int((c["Quadrant"] == "Q1_hyper_canalized").sum()), int((c["Quadrant"] != "Q1_hyper_canalized").sum())],
+                [int((n["Quadrant"] == "Q1_hyper_canalized").sum()), int((n["Quadrant"] != "Q1_hyper_canalized").sum())],
+            ]
             orr, p = fisher_exact(tab)
-            fisher_rows.append({"sig_def": sname, "cancer_Q1": tab[0][0], "cancer_other": tab[0][1],
-                                "neuro_Q1": tab[1][0], "neuro_other": tab[1][1],
-                                "odds_ratio_cancer_vs_neuro": orr, "p": p})
+            fisher_rows.append(
+                {
+                    "sig_def": sname,
+                    "cancer_Q1": tab[0][0],
+                    "cancer_other": tab[0][1],
+                    "neuro_Q1": tab[1][0],
+                    "neuro_other": tab[1][1],
+                    "odds_ratio_cancer_vs_neuro": orr,
+                    "p": p,
+                }
+            )
             for m in ("dCR", "dCI"):
                 xa, xb = c[m].dropna().values, n[m].dropna().values
                 if len(xa) >= 2 and len(xb) >= 2:
@@ -176,12 +211,25 @@ def regime_tables(v0, cfg, rng):
                         obs, p1, p2, narr = cohort_permutation_p(cv, neuro_obs)
                     else:
                         obs, p1, p2, narr = np.nan, np.nan, np.nan, 0
-                    two_rows.append({"sig_def": sname, "Metric": m, "cancer_mean": float(np.mean(xa)),
-                                     "neuro_mean": float(np.mean(xb)), "p_mwu": pm,
-                                     "cliffs_delta": cliffs_delta(xa, xb), "cliffs_ci_lo": lo_c, "cliffs_ci_hi": hi_c,
-                                     "hl_difference": hodges_lehmann(xa, xb), "hl_ci_lo": lo_h, "hl_ci_hi": hi_h,
-                                     "cohort_level_diff": obs, "p_cohort_perm_one_sided": p1,
-                                     "p_cohort_perm_two_sided": p2, "n_arrangements": narr})
+                    two_rows.append(
+                        {
+                            "sig_def": sname,
+                            "Metric": m,
+                            "cancer_mean": float(np.mean(xa)),
+                            "neuro_mean": float(np.mean(xb)),
+                            "p_mwu": pm,
+                            "cliffs_delta": cliffs_delta(xa, xb),
+                            "cliffs_ci_lo": lo_c,
+                            "cliffs_ci_hi": hi_c,
+                            "hl_difference": hodges_lehmann(xa, xb),
+                            "hl_ci_lo": lo_h,
+                            "hl_ci_hi": hi_h,
+                            "cohort_level_diff": obs,
+                            "p_cohort_perm_one_sided": p1,
+                            "p_cohort_perm_two_sided": p2,
+                            "n_arrangements": narr,
+                        }
+                    )
     out["significance_counts"] = pd.DataFrame(count_rows)
     out["quadrants"] = pd.DataFrame(quad_rows)
     out["fisher_q1"] = pd.DataFrame(fisher_rows)
@@ -208,11 +256,14 @@ def burden_and_drivers(v0, cfg, sig_def="either_welch"):
         neuro_obs = [k for k in cv if k in ("AD1", "AD2", "MCI")]
         if neuro_obs and len(cv) > len(neuro_obs):
             obs, p1, p2, narr = cohort_permutation_p(cv, neuro_obs)
-            res[f"burden_perm_{scope}"] = {"diff": obs, "p_one_sided": p1, "p_two_sided": p2, "n_arrangements": narr,
-                                           "complete_separation": bool(min(v for k, v in cv.items() if k not in neuro_obs)
-                                                                       > max(cv[k] for k in neuro_obs))}
-        drv = (sub.groupby(["Regime", "Pathway"])["M"].mean().reset_index()
-               .sort_values(["Regime", "M"], ascending=[True, False]))
+            res[f"burden_perm_{scope}"] = {
+                "diff": obs,
+                "p_one_sided": p1,
+                "p_two_sided": p2,
+                "n_arrangements": narr,
+                "complete_separation": bool(min(v for k, v in cv.items() if k not in neuro_obs) > max(cv[k] for k in neuro_obs)),
+            }
+        drv = sub.groupby(["Regime", "Pathway"])["M"].mean().reset_index().sort_values(["Regime", "M"], ascending=[True, False])
         drv["scope"] = scope
         res[f"drivers_{scope}"] = drv
         res[f"shift_table_{scope}"] = sub
@@ -228,15 +279,22 @@ def penetrance(v0, cfg, sig_def="either_welch"):
         cohorts = sorted(set(v0.loc[v0["Regime"] == reg, "Cohort"]))
         s = sig[sig["Regime"] == reg]
         for pw, g in s.groupby("Pathway"):
-            rows.append({"Regime": reg, "Pathway": pw, "hits": g["Cohort"].nunique(),
-                         "n_cohorts": len(cohorts), "cohorts": ", ".join(sorted(g["Cohort"].unique())),
-                         "penetrance_pct": round(100 * g["Cohort"].nunique() / max(len(cohorts), 1), 2)})
+            rows.append(
+                {
+                    "Regime": reg,
+                    "Pathway": pw,
+                    "hits": g["Cohort"].nunique(),
+                    "n_cohorts": len(cohorts),
+                    "cohorts": ", ".join(sorted(g["Cohort"].unique())),
+                    "penetrance_pct": round(100 * g["Cohort"].nunique() / max(len(cohorts), 1), 2),
+                }
+            )
     return pd.DataFrame(rows).sort_values(["Regime", "hits"], ascending=[True, False]) if rows else pd.DataFrame()
 
 
 def pca_tables(v0, sig_def="either_welch", cfg=None):
-    """PCA on raw shifts (missing set to 0) and, as described
-    in the manuscript (pathways significant in >=1 cohort, winsorized, scaled)."""
+    """PCA on raw shifts (missing set to 0) and, with
+    winsorized and scaled shifts (pathways significant in at least one cohort)."""
     out = {}
     cr = v0.pivot_table(index="Cohort", columns="Pathway", values="dCR")
     ci = v0.pivot_table(index="Cohort", columns="Pathway", values="dCI")
@@ -244,8 +302,15 @@ def pca_tables(v0, sig_def="either_welch", cfg=None):
     if X.shape[0] >= 3:
         p = PCA(n_components=2).fit(X.values)
         comp = p.transform(X.values)
-        out["pca_raw"] = pd.DataFrame({"Cohort": X.index, "PC1": comp[:, 0], "PC2": comp[:, 1],
-                                            "var1": p.explained_variance_ratio_[0], "var2": p.explained_variance_ratio_[1]})
+        out["pca_raw"] = pd.DataFrame(
+            {
+                "Cohort": X.index,
+                "PC1": comp[:, 0],
+                "PC2": comp[:, 1],
+                "var1": p.explained_variance_ratio_[0],
+                "var2": p.explained_variance_ratio_[1],
+            }
+        )
     a = cfg["alpha"] if cfg else 0.05
     sigpw = set(v0.loc[SIG_DEFS[sig_def](v0, a).fillna(False), "Pathway"])
     cols = [c for c in X.columns if c.split("|", 1)[1] in sigpw]
@@ -258,8 +323,15 @@ def pca_tables(v0, sig_def="either_welch", cfg=None):
             Xs[c] = (Xs[c] - Xs[c].mean()) / (sd if sd > 0 else 1)
         p = PCA(n_components=2).fit(Xs.values)
         comp = p.transform(Xs.values)
-        out["pca_scaled"] = pd.DataFrame({"Cohort": Xs.index, "PC1": comp[:, 0], "PC2": comp[:, 1],
-                                              "var1": p.explained_variance_ratio_[0], "var2": p.explained_variance_ratio_[1]})
+        out["pca_scaled"] = pd.DataFrame(
+            {
+                "Cohort": Xs.index,
+                "PC1": comp[:, 0],
+                "PC2": comp[:, 1],
+                "var1": p.explained_variance_ratio_[0],
+                "var2": p.explained_variance_ratio_[1],
+            }
+        )
         load = pd.DataFrame({"feature": cols, "PC1": p.components_[0], "PC2": p.components_[1]})
         load["norm"] = np.sqrt(load["PC1"] ** 2 + load["PC2"] ** 2)
         out["pca_loadings"] = load.sort_values("norm", ascending=False)
@@ -280,10 +352,16 @@ def robustness_summary(tables, base="V0_original", sig_def="either_welch", alpha
         if v == base:
             continue
         m = sig.merge(t[["Cohort", "Pathway", "dCR", "dCI"]], on=["Cohort", "Pathway"], suffixes=("_v0", "_var"))
-        rows.append({"Variant": v, "n_sig_v0": len(sig), "n_matched": len(m),
-                     "pct_sign_preserved_dCR": round(100 * np.mean(np.sign(m["dCR_v0"]) == np.sign(m["dCR_var"])), 2) if len(m) else np.nan,
-                     "pct_sign_preserved_dCI": round(100 * np.mean(np.sign(m["dCI_v0"]) == np.sign(m["dCI_var"])), 2) if len(m) else np.nan,
-                     "spearman_dCR": m[["dCR_v0", "dCR_var"]].corr(method="spearman").iloc[0, 1] if len(m) > 2 else np.nan,
-                     "spearman_dCI": m[["dCI_v0", "dCI_var"]].corr(method="spearman").iloc[0, 1] if len(m) > 2 else np.nan,
-                     "n_sig_variant": int(SIG_DEFS[sig_def](t, alpha).fillna(False).sum())})
+        rows.append(
+            {
+                "Variant": v,
+                "n_sig_v0": len(sig),
+                "n_matched": len(m),
+                "pct_sign_preserved_dCR": round(100 * np.mean(np.sign(m["dCR_v0"]) == np.sign(m["dCR_var"])), 2) if len(m) else np.nan,
+                "pct_sign_preserved_dCI": round(100 * np.mean(np.sign(m["dCI_v0"]) == np.sign(m["dCI_var"])), 2) if len(m) else np.nan,
+                "spearman_dCR": m[["dCR_v0", "dCR_var"]].corr(method="spearman").iloc[0, 1] if len(m) > 2 else np.nan,
+                "spearman_dCI": m[["dCI_v0", "dCI_var"]].corr(method="spearman").iloc[0, 1] if len(m) > 2 else np.nan,
+                "n_sig_variant": int(SIG_DEFS[sig_def](t, alpha).fillna(False).sum()),
+            }
+        )
     return pd.DataFrame(rows)

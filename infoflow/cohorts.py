@@ -7,6 +7,7 @@ Neurodegenerative cohorts (processed_by_cohort/): ROSMAP -> AD1 and MCI,
 MayoRNASeq -> AD2. Transcriptome and metabolome are paired by sample id;
 diagnosis labels are resolved from the cohort metadata files.
 """
+
 import glob
 import os
 import re
@@ -20,9 +21,26 @@ CANCER = ["breast", "ccRCC3", "ccRCC4", "coad", "pdac", "prostat"]
 NEURO = {"AD1": ("ROSMAP", "AD"), "MCI": ("ROSMAP", "MCI"), "AD2": ("MayoRNASeq", "AD")}
 
 DIAG_COL_PRIORITY = [
-    "cogdx", "dcfdx_lv", "dcfdx", "diagnosis", "dx", "clinical_diagnosis", "diagnosis_group",
-    "final_diagnosis", "neuropath_diagnosis", "ad_status", "adstatus", "case_control",
-    "disease_status", "condition", "group", "phenotype", "status", "disease", "class", "factors",
+    "cogdx",
+    "dcfdx_lv",
+    "dcfdx",
+    "diagnosis",
+    "dx",
+    "clinical_diagnosis",
+    "diagnosis_group",
+    "final_diagnosis",
+    "neuropath_diagnosis",
+    "ad_status",
+    "adstatus",
+    "case_control",
+    "disease_status",
+    "condition",
+    "group",
+    "phenotype",
+    "status",
+    "disease",
+    "class",
+    "factors",
 ]
 COGDX_CODES = {1: "control", 2: "MCI", 3: "MCI_other", 4: "AD", 5: "AD_other", 6: "other"}
 
@@ -31,8 +49,8 @@ class Cohort:
     def __init__(self, key, regime, T, M, healthy, source, notes):
         self.key = key
         self.regime = regime
-        self.T = T            # samples x raw gene features (numeric)
-        self.M = M            # samples x raw metabolite features (numeric)
+        self.T = T  # samples x raw gene features (numeric)
+        self.M = M  # samples x raw metabolite features (numeric)
         self.healthy = np.asarray(healthy, dtype=bool)
         self.source = source
         self.notes = notes
@@ -73,8 +91,7 @@ def load_cancer(ds, trans_dir, metab_dir, cfg):
     tl, ml = label_col(t), label_col(m)
     if tl is None or ml is None:
         raise ValueError(f"{ds}: label column not found")
-    notes = {"transcriptome_file": tp, "metabolome_file": mp,
-             "rows_transcriptome": len(t), "rows_metabolome": len(m)}
+    notes = {"transcriptome_file": tp, "metabolome_file": mp, "rows_transcriptome": len(t), "rows_metabolome": len(m)}
     n = min(len(t), len(m))
     if len(t) != len(m):
         LOG.warning("%s: row counts differ (T=%d, M=%d); pairing first %d rows", ds, len(t), len(m), n)
@@ -93,8 +110,15 @@ def load_cancer(ds, trans_dir, metab_dir, cfg):
     M, d2, i2 = clean_missing(M, cfg["max_missing_fraction"], "min")
     notes.update({"T_dropped_missing": d1, "T_imputed": i1, "M_dropped_missing": d2, "M_imputed": i2})
     healthy = ht[idx]
-    LOG.info("%s: %d paired samples (%d disease, %d control); %d genes, %d metabolites",
-             ds, len(idx), (~healthy).sum(), healthy.sum(), T.shape[1], M.shape[1])
+    LOG.info(
+        "%s: %d paired samples (%d disease, %d control); %d genes, %d metabolites",
+        ds,
+        len(idx),
+        (~healthy).sum(),
+        healthy.sum(),
+        T.shape[1],
+        M.shape[1],
+    )
     return Cohort(ds, "Cancer", T, M, healthy, "datasets (row-order pairing)", notes)
 
 
@@ -139,8 +163,7 @@ def merge_clinical(meta, paths, ref_ids, study):
         best, best_hits = None, 0
         for col in c.columns:
             vals = c[col].astype(str).str.strip()
-            for f in (lambda x: x, lambda x: "Mayo" + x, lambda x: x.replace("Mayo", ""),
-                      lambda x: "R" + x if x.isdigit() else x):
+            for f in (lambda x: x, lambda x: "Mayo" + x, lambda x: x.replace("Mayo", ""), lambda x: "R" + x if x.isdigit() else x):
                 hits = len(set(vals.map(f)) & ref)
                 if hits > best_hits:
                     best, best_hits = (col, f), hits
@@ -167,8 +190,23 @@ def _norm_value(v):
 def classify_string(s):
     if s is None or s == "" or s == "nan":
         return None
-    if s in {"control", "controls", "ctrl", "nci", "normal", "healthy", "cn", "nc", "hc",
-             "no cognitive impairment", "cognitively normal", "non-ad", "noad", "no ad", "0"}:
+    if s in {
+        "control",
+        "controls",
+        "ctrl",
+        "nci",
+        "normal",
+        "healthy",
+        "cn",
+        "nc",
+        "hc",
+        "no cognitive impairment",
+        "cognitively normal",
+        "non-ad",
+        "noad",
+        "no ad",
+        "0",
+    }:
         return "control"
     if s.startswith("control") or s.startswith("normal") or s.startswith("cognitively normal"):
         return "control"
@@ -180,8 +218,18 @@ def classify_string(s):
         return "other"
     if "mci" in s or "mild cognitive" in s:
         return "MCI"
-    if s in {"ad", "alzheimer", "alzheimers", "alzheimer disease", "alzheimer's disease",
-             "alzheimers disease", "ad dementia", "probable ad", "definite ad", "possible ad"}:
+    if s in {
+        "ad",
+        "alzheimer",
+        "alzheimers",
+        "alzheimer disease",
+        "alzheimer's disease",
+        "alzheimers disease",
+        "ad dementia",
+        "probable ad",
+        "definite ad",
+        "possible ad",
+    }:
         return "AD"
     if s.startswith("alzheimer") or re.match(r"^ad\b", s):
         return "AD"
@@ -221,8 +269,9 @@ def resolve_neuro_labels(meta, study, cfg):
         if lab is None:
             continue
         counts = lab.value_counts().to_dict()
-        report["candidates"].append({"column": c, "rule": rule, "counts": counts,
-                                     "raw_values": meta[c].astype(str).value_counts().head(15).to_dict()})
+        report["candidates"].append(
+            {"column": c, "rule": rule, "counts": counts, "raw_values": meta[c].astype(str).value_counts().head(15).to_dict()}
+        )
         if counts.get("control", 0) >= 10 and (counts.get("AD", 0) >= 10 or counts.get("MCI", 0) >= 10):
             report.update({"chosen_column": c, "rule": rule, "counts": counts})
             return lab, report
@@ -237,9 +286,12 @@ def load_neuro(key, root, cfg):
     mp = os.path.join(folder, "metabolomics_processed.csv")
     T = _numeric(_read_indexed(tp))
     M = _numeric(_read_indexed(mp))
-    notes = {"transcriptome_file": tp, "metabolome_file": mp,
-             "T_duplicate_ids": int(T.index.duplicated().sum()),
-             "M_duplicate_ids": int(M.index.duplicated().sum())}
+    notes = {
+        "transcriptome_file": tp,
+        "metabolome_file": mp,
+        "T_duplicate_ids": int(T.index.duplicated().sum()),
+        "M_duplicate_ids": int(M.index.duplicated().sum()),
+    }
     if notes["T_duplicate_ids"]:
         T = T.groupby(level=0).mean()
     if notes["M_duplicate_ids"]:
@@ -253,8 +305,10 @@ def load_neuro(key, root, cfg):
     labels, rep = resolve_neuro_labels(meta, study, cfg)
     notes["label_resolution"] = rep
     if labels is None:
-        raise RuntimeError(f"{key}: diagnosis labels could not be resolved from {folder}/*_metadata.csv "
-                           f"(columns: {list(meta.columns)}). See label_resolution in the report.")
+        raise RuntimeError(
+            f"{key}: diagnosis labels could not be resolved from {folder}/*_metadata.csv "
+            f"(columns: {list(meta.columns)}). See label_resolution in the report."
+        )
     common = sorted(set(T.index) & set(M.index) & set(labels.dropna().index))
     lab = labels.reindex(common)
     keep = [s for s in common if lab[s] in ("control", disease)]
@@ -265,9 +319,18 @@ def load_neuro(key, root, cfg):
     M, d2, i2 = clean_missing(M, cfg["max_missing_fraction"], "min")
     notes.update({"T_dropped_missing": d1, "T_imputed": i1, "M_dropped_missing": d2, "M_imputed": i2})
     healthy = np.array([lab[s] == "control" for s in keep])
-    LOG.info("%s (%s): %d paired samples (%d %s, %d control); %d transcripts, %d metabolites; label column=%s",
-             key, study, len(keep), (~healthy).sum(), disease, healthy.sum(), T.shape[1], M.shape[1],
-             rep.get("chosen_column"))
+    LOG.info(
+        "%s (%s): %d paired samples (%d %s, %d control); %d transcripts, %d metabolites; label column=%s",
+        key,
+        study,
+        len(keep),
+        (~healthy).sum(),
+        disease,
+        healthy.sum(),
+        T.shape[1],
+        M.shape[1],
+        rep.get("chosen_column"),
+    )
     return Cohort(key, "Neuro", T, M, healthy, f"processed_by_cohort/{study} (id pairing)", notes)
 
 

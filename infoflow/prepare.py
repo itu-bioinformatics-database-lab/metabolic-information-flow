@@ -1,4 +1,5 @@
 """Map every cohort to Recon3D and build the matrices used downstream."""
+
 import numpy as np
 
 from .mapping import map_matrix
@@ -10,7 +11,7 @@ class Prepared:
 
     Tsym  : samples x Recon3D gene symbols (duplicates averaged)
     Tid   : samples x first Recon3D gene id per symbol (V0 leaves)
-    M     : samples x Recon3D metabolite ids 
+    M     : samples x Recon3D metabolite ids
     """
 
     def __init__(self, cohort, Tsym, M, recon, gene_records, met_records, linear_scale):
@@ -50,9 +51,17 @@ def prepare_cohort(cohort, recon, gene_resolver, met_resolver, cfg):
     Tsym = Tsym.astype(float)
     M = M.astype(float)
     lin = is_linear_scale(Tsym, cfg["linear_scale_p999_threshold"])
-    LOG.info("%s: mapped %d/%d gene features -> %d Recon3D genes; %d/%d metabolites -> %d Recon3D metabolites; linear-scale=%s",
-             cohort.key, grec["Mapped_ID"].notna().sum(), len(grec), Tsym.shape[1],
-             mrec["Mapped_ID"].notna().sum(), len(mrec), M.shape[1], lin)
+    LOG.info(
+        "%s: mapped %d/%d gene features -> %d Recon3D genes; %d/%d metabolites -> %d Recon3D metabolites; linear-scale=%s",
+        cohort.key,
+        grec["Mapped_ID"].notna().sum(),
+        len(grec),
+        Tsym.shape[1],
+        mrec["Mapped_ID"].notna().sum(),
+        len(mrec),
+        M.shape[1],
+        lin,
+    )
     grec.insert(0, "Cohort", cohort.key)
     mrec.insert(0, "Cohort", cohort.key)
     return Prepared(cohort, Tsym, M, recon, grec, mrec, lin)
@@ -62,12 +71,16 @@ def coverage_row(p, recon):
     n_recon_genes = len(recon.genes)
     n_recon_symbols = len(recon.recon_symbols)
     return {
-        "Cohort": p.key, "Regime": p.regime,
-        "n_disease": int((~p.healthy).sum()), "n_control": int(p.healthy.sum()),
-        "raw_gene_features": p.n_raw_genes, "mapped_genes": p.Tsym.shape[1],
+        "Cohort": p.key,
+        "Regime": p.regime,
+        "n_disease": int((~p.healthy).sum()),
+        "n_control": int(p.healthy.sum()),
+        "raw_gene_features": p.n_raw_genes,
+        "mapped_genes": p.Tsym.shape[1],
         "pct_of_recon_gene_entries": round(100 * p.Tsym.shape[1] / n_recon_genes, 2),
         "pct_of_recon_symbols": round(100 * p.Tsym.shape[1] / n_recon_symbols, 2),
-        "raw_metabolite_features": p.n_raw_mets, "mapped_metabolites": p.M.shape[1],
+        "raw_metabolite_features": p.n_raw_mets,
+        "mapped_metabolites": p.M.shape[1],
         "pct_metabolites_mapped": round(100 * p.M.shape[1] / max(p.n_raw_mets, 1), 2),
         "metabolite_low_confidence_mapped": int((p.met_records["Confidence"] == "Low").sum()),
         "transcriptome_linear_scale": p.linear_scale,

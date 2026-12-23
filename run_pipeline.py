@@ -3,6 +3,7 @@
 
 Usage:  python run_pipeline.py --config /path/config.json [--threads 128]
 """
+
 import argparse
 import json
 import multiprocessing as mp
@@ -28,8 +29,7 @@ from infoflow.mapping import GeneResolver, MetaboliteResolver, load_original_cac
 from infoflow.prepare import coverage_row, prepare_cohort  # noqa: E402
 from infoflow.recon import CURRENCY_BASE_IDS, Recon, build_graph, compute_ras, distances_from_gene  # noqa: E402
 from infoflow.report import environment_info, md_table, sha256, zip_results  # noqa: E402
-from infoflow.utils import (COHORT_ORDER, LOG, load_config, setup_logging, timed,  # noqa: E402
-                        write_csv, write_json)
+from infoflow.utils import COHORT_ORDER, LOG, load_config, setup_logging, timed, write_csv, write_json  # noqa: E402
 
 STATE = {}
 ERRORS = {}
@@ -39,8 +39,8 @@ def seed_for(*parts):
     h = 0
     for p in parts:
         for ch in str(p):
-            h = (h * 131 + ord(ch)) % (2 ** 31 - 1)
-    return (STATE["cfg"]["seed"] + h) % (2 ** 31 - 1)
+            h = (h * 131 + ord(ch)) % (2**31 - 1)
+    return (STATE["cfg"]["seed"] + h) % (2**31 - 1)
 
 
 def stage(name):
@@ -53,7 +53,9 @@ def stage(name):
                     LOG.error("Stage %s failed: %s\n%s", name, e, traceback.format_exc())
                     ERRORS[name] = traceback.format_exc()
                     return None
+
         return wrapper
+
     return deco
 
 
@@ -70,10 +72,21 @@ def w_variant(args):
         recs = []
         for k, (pw, _, _, _) in enumerate(pws):
             for i, sid in enumerate(prep.Tid.index):
-                recs.append((key, pw, sid, bool(prep.healthy[i]), stats["HT"][i, k], stats["HR"][i, k],
-                             stats["CR"][i, k], stats["varT"][i, k], stats["varR"][i, k], stats["CI"][i, k]))
-        per_sample = pd.DataFrame(recs, columns=["Cohort", "Pathway", "Sample", "Control", "H_T", "H_R",
-                                                 "CR", "var_T", "var_R", "CI"])
+                recs.append(
+                    (
+                        key,
+                        pw,
+                        sid,
+                        bool(prep.healthy[i]),
+                        stats["HT"][i, k],
+                        stats["HR"][i, k],
+                        stats["CR"][i, k],
+                        stats["varT"][i, k],
+                        stats["varR"][i, k],
+                        stats["CI"][i, k],
+                    )
+                )
+        per_sample = pd.DataFrame(recs, columns=["Cohort", "Pathway", "Sample", "Control", "H_T", "H_R", "CR", "var_T", "var_R", "CI"])
     return key, variant, df, per_sample
 
 
@@ -148,9 +161,20 @@ def w_resample(args):
             if len(base_idx) < n_target:
                 break
             idx = np.sort(rng.choice(base_idx, n_target, replace=False))
-            df, _, _ = B.compute_pairs(prep, mode, "original", G, False, cfg, int(rng.integers(1 << 30)),
-                                       n_perm=cfg["n_perm_mi_resampling"], sample_idx=idx, genes=genes,
-                                       mets=mets, dist_cache=dist_cache)
+            df, _, _ = B.compute_pairs(
+                prep,
+                mode,
+                "original",
+                G,
+                False,
+                cfg,
+                int(rng.integers(1 << 30)),
+                n_perm=cfg["n_perm_mi_resampling"],
+                sample_idx=idx,
+                genes=genes,
+                mets=mets,
+                dist_cache=dist_cache,
+            )
             target = n_target
         elif kind == "samples_pooled":
             if len(base_idx) < n_target:
@@ -159,19 +183,39 @@ def w_resample(args):
             n_c = int(round(n_target * h.mean()))
             n_c = min(max(n_c, 2), int(h.sum()))
             n_d = min(n_target - n_c, int((~h).sum()))
-            idx = np.sort(np.concatenate([rng.choice(np.where(h)[0], n_c, replace=False),
-                                          rng.choice(np.where(~h)[0], n_d, replace=False)]))
-            df, _, _ = B.compute_pairs(prep, mode, "original", G, False, cfg, int(rng.integers(1 << 30)),
-                                       n_perm=cfg["n_perm_mi_resampling"], sample_idx=idx, genes=genes,
-                                       mets=mets, dist_cache=dist_cache)
+            idx = np.sort(np.concatenate([rng.choice(np.where(h)[0], n_c, replace=False), rng.choice(np.where(~h)[0], n_d, replace=False)]))
+            df, _, _ = B.compute_pairs(
+                prep,
+                mode,
+                "original",
+                G,
+                False,
+                cfg,
+                int(rng.integers(1 << 30)),
+                n_perm=cfg["n_perm_mi_resampling"],
+                sample_idx=idx,
+                genes=genes,
+                mets=mets,
+                dist_cache=dist_cache,
+            )
             target = n_target
         else:  # coverage_disease
             if len(all_m) < m_target:
                 break
             sub = list(rng.choice(all_m, m_target, replace=False))
-            df, _, _ = B.compute_pairs(prep, mode, "original", G, False, cfg, int(rng.integers(1 << 30)),
-                                       n_perm=cfg["n_perm_mi_resampling"], met_subset=sub, genes=genes,
-                                       dist_cache=dist_cache)
+            df, _, _ = B.compute_pairs(
+                prep,
+                mode,
+                "original",
+                G,
+                False,
+                cfg,
+                int(rng.integers(1 << 30)),
+                n_perm=cfg["n_perm_mi_resampling"],
+                met_subset=sub,
+                genes=genes,
+                dist_cache=dist_cache,
+            )
             target = m_target
         if df.empty:
             continue
@@ -181,8 +225,14 @@ def w_resample(args):
     return rows
 
 
-WORKERS = {"variant": w_variant, "geneperm": w_geneperm, "validation": w_validation,
-           "pairs": w_pairs, "rewire": w_rewire, "resample": w_resample}
+WORKERS = {
+    "variant": w_variant,
+    "geneperm": w_geneperm,
+    "validation": w_validation,
+    "pairs": w_pairs,
+    "rewire": w_rewire,
+    "resample": w_resample,
+}
 
 
 def run_safe(payload):
@@ -242,9 +292,16 @@ def stage_load(cfg, out):
         cov.append(coverage_row(p, recon))
         grec.append(p.gene_records)
         mrec.append(p.met_records)
-        csum.append({"Cohort": key, "Regime": c.regime, "source": c.source, "n_disease": c.n_sick,
-                     "n_control": c.n_ctrl, **{k: (json.dumps(v, default=str) if isinstance(v, (dict, list)) else v)
-                                               for k, v in c.notes.items()}})
+        csum.append(
+            {
+                "Cohort": key,
+                "Regime": c.regime,
+                "source": c.source,
+                "n_disease": c.n_sick,
+                "n_control": c.n_ctrl,
+                **{k: (json.dumps(v, default=str) if isinstance(v, (dict, list)) else v) for k, v in c.notes.items()},
+            }
+        )
     STATE["preps"] = preps
     d = os.path.join(out, "01_cohorts")
     cov_df = pd.DataFrame(cov)
@@ -252,10 +309,14 @@ def stage_load(cfg, out):
     write_csv(pd.DataFrame(csum), os.path.join(d, "cohort_summary.csv"))
     pd.concat(grec).to_csv(os.path.join(d, "mapping_genes.csv.gz"), index=False)
     write_csv(pd.concat(mrec), os.path.join(d, "mapping_metabolites.csv"))
-    write_json({k: c.notes.get("label_resolution") for k, c in cohorts.items() if c.regime == "Neuro"},
-               os.path.join(d, "neuro_label_resolution.json"))
-    write_json({"original_mapping_cache_used": cpath, "synonym_file_used": bool(syn),
-                "refmet_names_cached": len(refmet)}, os.path.join(d, "mapping_resources.json"))
+    write_json(
+        {k: c.notes.get("label_resolution") for k, c in cohorts.items() if c.regime == "Neuro"},
+        os.path.join(d, "neuro_label_resolution.json"),
+    )
+    write_json(
+        {"original_mapping_cache_used": cpath, "synonym_file_used": bool(syn), "refmet_names_cached": len(refmet)},
+        os.path.join(d, "mapping_resources.json"),
+    )
     STATE["coverage"] = cov_df
     STATE["cohort_summary"] = pd.DataFrame(csum)
     return preps
@@ -299,11 +360,20 @@ def stage_geneperm(cfg, out):
         if o.empty:
             continue
         o = o.iloc[0]
-        rows.append({"Cohort": c, "Regime": o["Regime"], "Pathway": pw, "dCR_obs": o["dCR"], "dCI_obs": o["dCI"],
-                     "perm_median_abs_dCR": g["dCR"].abs().median(), "perm_median_abs_dCI": g["dCI"].abs().median(),
-                     "p_geneperm_dCR": (np.sum(g["dCR"].abs() >= abs(o["dCR"])) + 1) / (len(g) + 1),
-                     "p_geneperm_dCI": (np.sum(g["dCI"].abs() >= abs(o["dCI"])) + 1) / (len(g) + 1),
-                     "n_perm": len(g)})
+        rows.append(
+            {
+                "Cohort": c,
+                "Regime": o["Regime"],
+                "Pathway": pw,
+                "dCR_obs": o["dCR"],
+                "dCI_obs": o["dCI"],
+                "perm_median_abs_dCR": g["dCR"].abs().median(),
+                "perm_median_abs_dCI": g["dCI"].abs().median(),
+                "p_geneperm_dCR": (np.sum(g["dCR"].abs() >= abs(o["dCR"])) + 1) / (len(g) + 1),
+                "p_geneperm_dCI": (np.sum(g["dCI"].abs() >= abs(o["dCI"])) + 1) / (len(g) + 1),
+                "n_perm": len(g),
+            }
+        )
     df = pd.DataFrame(rows)
     d = os.path.join(out, "02_moduleA")
     write_csv(df, os.path.join(d, "gene_label_permutation_by_pathway.csv"))
@@ -316,13 +386,19 @@ def stage_geneperm(cfg, out):
             x = s[s["Regime"] == reg]
             if x.empty:
                 continue
-            summ.append({"scope": scope, "Regime": reg, "n": len(x),
-                         "median_abs_dCR_obs": x["dCR_obs"].abs().median(),
-                         "median_abs_dCR_geneperm": x["perm_median_abs_dCR"].median(),
-                         "median_abs_dCI_obs": x["dCI_obs"].abs().median(),
-                         "median_abs_dCI_geneperm": x["perm_median_abs_dCI"].median(),
-                         "frac_p_geneperm_dCR_lt_0.05": (x["p_geneperm_dCR"] < 0.05).mean(),
-                         "frac_p_geneperm_dCI_lt_0.05": (x["p_geneperm_dCI"] < 0.05).mean()})
+            summ.append(
+                {
+                    "scope": scope,
+                    "Regime": reg,
+                    "n": len(x),
+                    "median_abs_dCR_obs": x["dCR_obs"].abs().median(),
+                    "median_abs_dCR_geneperm": x["perm_median_abs_dCR"].median(),
+                    "median_abs_dCI_obs": x["dCI_obs"].abs().median(),
+                    "median_abs_dCI_geneperm": x["perm_median_abs_dCI"].median(),
+                    "frac_p_geneperm_dCR_lt_0.05": (x["p_geneperm_dCR"] < 0.05).mean(),
+                    "frac_p_geneperm_dCI_lt_0.05": (x["p_geneperm_dCI"] < 0.05).mean(),
+                }
+            )
     write_csv(pd.DataFrame(summ), os.path.join(d, "gene_label_permutation_summary.csv"))
     STATE["geneperm_summary"] = pd.DataFrame(summ)
     return df
@@ -380,8 +456,11 @@ def stage_validation(cfg, out):
     if cmp_:
         write_csv(pd.concat(cmp_, ignore_index=True), os.path.join(d, "method_comparison.csv"))
         pd.concat(cmpd, ignore_index=True).to_csv(os.path.join(d, "method_comparison_detail.csv.gz"), index=False)
-    STATE["validation"] = {"summary": cs, "pathway": pd.DataFrame(pws),
-                           "comparison": pd.concat(cmp_, ignore_index=True) if cmp_ else pd.DataFrame()}
+    STATE["validation"] = {
+        "summary": cs,
+        "pathway": pd.DataFrame(pws),
+        "comparison": pd.concat(cmp_, ignore_index=True) if cmp_ else pd.DataFrame(),
+    }
 
 
 @stage("module_B_mutual_information")
@@ -438,8 +517,15 @@ def stage_module_b(cfg, out):
             x = T[s].values
             a, b = x[~p.healthy], x[p.healthy]
             sd = np.sqrt(((len(a) - 1) * a.var(ddof=1) + (len(b) - 1) * b.var(ddof=1)) / max(len(a) + len(b) - 2, 1))
-            de.append({"Cohort": key, "Gene": s, "mean_tumor": a.mean(), "mean_normal": b.mean(),
-                       "cohens_d_tumor_minus_normal": (a.mean() - b.mean()) / sd if sd > 0 else np.nan})
+            de.append(
+                {
+                    "Cohort": key,
+                    "Gene": s,
+                    "mean_tumor": a.mean(),
+                    "mean_normal": b.mean(),
+                    "cohens_d_tumor_minus_normal": (a.mean() - b.mean()) / sd if sd > 0 else np.nan,
+                }
+            )
     write_csv(pd.DataFrame(de), os.path.join(d, "hub_genes_tumor_vs_normal_effect.csv"))
     write_csv(pd.DataFrame({"currency_base_id": CURRENCY_BASE_IDS}), os.path.join(d, "currency_metabolites.csv"))
     # regime comparison of decay slopes
@@ -452,9 +538,19 @@ def stage_module_b(cfg, out):
             neuro = [c for c in cv if c in ("AD1", "AD2", "MCI")]
             if neuro and len(cv) > len(neuro):
                 obs, p1, p2, narr = RG.cohort_permutation_p(cv, neuro)
-                comp.append({"mode": mode, "graph": gname, "metric": metric, "cancer_mean": np.mean([v for k, v in cv.items() if k not in neuro]),
-                             "neuro_mean": np.mean([cv[k] for k in neuro]), "diff": obs,
-                             "p_perm_one_sided": p1, "p_perm_two_sided": p2, "n_arrangements": narr})
+                comp.append(
+                    {
+                        "mode": mode,
+                        "graph": gname,
+                        "metric": metric,
+                        "cancer_mean": np.mean([v for k, v in cv.items() if k not in neuro]),
+                        "neuro_mean": np.mean([cv[k] for k in neuro]),
+                        "diff": obs,
+                        "p_perm_one_sided": p1,
+                        "p_perm_two_sided": p2,
+                        "n_arrangements": narr,
+                    }
+                )
     write_csv(pd.DataFrame(comp), os.path.join(d, "decay_regime_comparison.csv"))
     STATE["pairs"], STATE["decay"], STATE["sc"], STATE["hubs"] = pairs, dec, sc, hub_tables
     STATE["decay_cmp"] = pd.DataFrame(comp)
@@ -506,8 +602,9 @@ def stage_resample(cfg, out):
     summ.columns = [f"{a}_{b}" for a, b in summ.columns]
     summ = summ.reset_index()
     write_csv(summ, os.path.join(d, "matched_resampling_summary.csv"))
-    write_json({"n_target_disease": nt_d, "n_target_pooled": nt_p, "metabolite_target": mt},
-               os.path.join(d, "matched_resampling_targets.json"))
+    write_json(
+        {"n_target_disease": nt_d, "n_target_pooled": nt_p, "metabolite_target": mt}, os.path.join(d, "matched_resampling_targets.json")
+    )
     STATE["resampling"] = summ
     return summ
 
@@ -537,8 +634,10 @@ def stage_summary(cfg, out, t0):
     L = []
     w = L.append
     w("# Results summary\n")
-    w(f"Pipeline version {__version__}; run finished {time.strftime('%Y-%m-%d %H:%M:%S')}; "
-      f"wall time {(time.time()-t0)/60:.1f} min; threads {cfg['threads']}.\n")
+    w(
+        f"Pipeline version {__version__}; run finished {time.strftime('%Y-%m-%d %H:%M:%S')}; "
+        f"wall time {(time.time()-t0)/60:.1f} min; threads {cfg['threads']}.\n"
+    )
     if ERRORS:
         w("## Stage errors\n")
         for k, v in ERRORS.items():
@@ -549,9 +648,25 @@ def stage_summary(cfg, out, t0):
         w(md_table(STATE["coverage"]))
     if "cohort_summary" in STATE:
         cs = STATE["cohort_summary"]
-        keep = [c for c in ("Cohort", "source", "n_disease", "n_control", "label_disagreements", "rows_transcriptome",
-                            "rows_metabolome", "paired_ids_total", "paired_label_counts", "T_duplicate_ids",
-                            "T_dropped_missing", "M_dropped_missing", "M_imputed") if c in cs]
+        keep = [
+            c
+            for c in (
+                "Cohort",
+                "source",
+                "n_disease",
+                "n_control",
+                "label_disagreements",
+                "rows_transcriptome",
+                "rows_metabolome",
+                "paired_ids_total",
+                "paired_label_counts",
+                "T_duplicate_ids",
+                "T_dropped_missing",
+                "M_dropped_missing",
+                "M_imputed",
+            )
+            if c in cs
+        ]
         w(md_table(cs[keep]))
     if "tables" in STATE:
         v0 = STATE["v0"]
@@ -598,10 +713,32 @@ def stage_summary(cfg, out, t0):
     if "decay" in STATE:
         w("## 4. Module B: mutual information by distance\n")
         dec = STATE["decay"]
-        cols = [c for c in dec.columns if c.startswith(("Cohort", "mode", "graph", "n_samples", "n_L", "n_>=", "meanMI_",
-                                                        "meanNull_", "meanExcess_", "slope_MI", "slope_excess", "beta_power"))]
+        cols = [
+            c
+            for c in dec.columns
+            if c.startswith(
+                (
+                    "Cohort",
+                    "mode",
+                    "graph",
+                    "n_samples",
+                    "n_L",
+                    "n_>=",
+                    "meanMI_",
+                    "meanNull_",
+                    "meanExcess_",
+                    "slope_MI",
+                    "slope_excess",
+                    "beta_power",
+                )
+            )
+        ]
         w(md_table(dec[cols].sort_values(["graph", "mode", "Cohort"]), max_rows=80))
-        reg = dec.groupby(["graph", "mode", "Regime"])[[c for c in dec.columns if c.startswith(("meanMI_", "meanNull_", "meanExcess_"))]].mean().reset_index()
+        reg = (
+            dec.groupby(["graph", "mode", "Regime"])[[c for c in dec.columns if c.startswith(("meanMI_", "meanNull_", "meanExcess_"))]]
+            .mean()
+            .reset_index()
+        )
         w("Regime means of cohort means:\n")
         w(md_table(reg))
         if "decay_cmp" in STATE:
@@ -613,7 +750,9 @@ def stage_summary(cfg, out, t0):
     if "resampling" in STATE:
         w("### Matched resampling (sample size / metabolite coverage)\n")
         rs = STATE["resampling"]
-        cols = [c for c in rs.columns if c.startswith(("kind", "target", "Cohort", "meanMI_", "meanExcess_", "frac_longrange", "slope_MI_mean"))]
+        cols = [
+            c for c in rs.columns if c.startswith(("kind", "target", "Cohort", "meanMI_", "meanExcess_", "frac_longrange", "slope_MI_mean"))
+        ]
         w(md_table(rs[cols], max_rows=80))
     if "sc" in STATE:
         sc = STATE["sc"]
@@ -651,8 +790,16 @@ def preflight(config_path):
     lines = ["", "=" * 78, "PREFLIGHT REPORT", "=" * 78]
     cov = STATE.get("coverage")
     if cov is not None:
-        cols = ["Cohort", "n_disease", "n_control", "mapped_genes", "pct_of_recon_gene_entries",
-                "mapped_metabolites", "pct_metabolites_mapped", "transcriptome_linear_scale"]
+        cols = [
+            "Cohort",
+            "n_disease",
+            "n_control",
+            "mapped_genes",
+            "pct_of_recon_gene_entries",
+            "mapped_metabolites",
+            "pct_metabolites_mapped",
+            "transcriptome_linear_scale",
+        ]
         lines.append(cov[cols].to_string(index=False))
     lab = os.path.join(out, "01_cohorts", "neuro_label_resolution.json")
     if os.path.exists(lab):
@@ -666,9 +813,11 @@ def preflight(config_path):
     if cov is not None:
         low = cov[cov["pct_of_recon_symbols"] < 30]
         for _, r in low.iterrows():
-            lines.append(f"!! LOW GENE MAPPING in {r['Cohort']}: {r['mapped_genes']} Recon3D genes "
-                         f"({r['pct_of_recon_symbols']}%). Check that resources/HUMAN_9606_idmapping_selected.tab.gz "
-                         f"and hgnc_complete_set.txt were downloaded (fetch_resources.py).")
+            lines.append(
+                f"!! LOW GENE MAPPING in {r['Cohort']}: {r['mapped_genes']} Recon3D genes "
+                f"({r['pct_of_recon_symbols']}%). Check that resources/HUMAN_9606_idmapping_selected.tab.gz "
+                f"and hgnc_complete_set.txt were downloaded (fetch_resources.py)."
+            )
         if len(low):
             missing = missing + [f"{c}(low mapping)" for c in low["Cohort"]]
     if missing:
@@ -689,8 +838,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--threads", type=int, default=None)
-    ap.add_argument("--preflight", action="store_true",
-                    help="only load, pair, label and map the cohorts; print a report and exit")
+    ap.add_argument("--preflight", action="store_true", help="only load, pair, label and map the cohorts; print a report and exit")
     args = ap.parse_args()
     if args.preflight:
         return preflight(args.config)
@@ -719,8 +867,12 @@ def main():
                 p = os.path.join(root, fn)
                 manifest[p] = {"bytes": os.path.getsize(p), "sha256": sha256(p)}
     for study in ("ROSMAP", "MayoRNASeq"):
-        for fn in ("transcriptomics_processed.csv", "metabolomics_processed.csv", "transcriptomics_metadata.csv",
-                   "metabolomics_metadata.csv"):
+        for fn in (
+            "transcriptomics_processed.csv",
+            "metabolomics_processed.csv",
+            "transcriptomics_metadata.csv",
+            "metabolomics_metadata.csv",
+        ):
             p = os.path.join(cfg["processed_root"], study, fn)
             if os.path.exists(p):
                 manifest[p] = {"bytes": os.path.getsize(p), "sha256": sha256(p)}
@@ -731,8 +883,7 @@ def main():
         LOG.error("No cohort could be loaded; packaging logs only.")
     else:
         with timed("build_graphs"):
-            STATE["graphs"] = {"original": build_graph(STATE["recon"], False),
-                               "no_currency": build_graph(STATE["recon"], True)}
+            STATE["graphs"] = {"original": build_graph(STATE["recon"], False), "no_currency": build_graph(STATE["recon"], True)}
         stage_module_a(cfg, out)
         if "v0" in STATE:
             stage_geneperm(cfg, out)
@@ -751,9 +902,9 @@ def main():
     LOG.info("DONE in %.1f min; stage errors: %d", (time.time() - t0) / 60, len(ERRORS))
     # the zip is written after the log line above; re-add the final log
     import zipfile
+
     with zipfile.ZipFile(zip_path, "a") as z:
-        z.write(os.path.join(out, "00_run", "pipeline.log"),
-                os.path.join(os.path.basename(out), "00_run", "pipeline_final.log"))
+        z.write(os.path.join(out, "00_run", "pipeline.log"), os.path.join(os.path.basename(out), "00_run", "pipeline_final.log"))
     return 0 if not ERRORS else 2
 
 

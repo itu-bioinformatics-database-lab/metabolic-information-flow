@@ -2,11 +2,10 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the article below."
 title: "metabolic-information-flow"
 abstract: >-
-  Pipeline for the information-theoretic analysis of transcriptome-to-metabolism
-  information flow on Recon3D: pathway Compression Ratio and Canalization Index,
-  distance-resolved gene-metabolite mutual information, null models, validation,
-  independent replication (TCGA, AMP-AD, GEO), single-nucleus cell-type analysis
-  in ROSMAP and SEA-AD, dose-response, GPR-free baselines and pan-cancer survival.
+  Analysis of how variability between individuals is transmitted from the transcriptome to
+  metabolism through gene-protein-reaction rules: bounds and gain of the reaction layer,
+  redundancy of isozymes, and gene-metabolite dependence by network distance, in tumors
+  and neurodegenerative diseases.
 type: software
 authors:
   - family-names: Kara
@@ -21,13 +20,15 @@ authors:
     email: ali.cakmak@itu.edu.tr
 repository-code: "https://github.com/itu-bioinformatics-database-lab/metabolic-information-flow"
 license: MIT
-version: 1.2.0
+version: 2.0.0
 keywords:
   - metabolic networks
   - information theory
   - mutual information
   - canalization
   - multi-omics
+  - isozymes
+  - gene-protein-reaction rules
   - Recon3D
   - single-nucleus RNA-seq
   - Alzheimer's disease

@@ -1,0 +1,9 @@
+scenario,p_P0,p_P3,ps_P0,ps_P3,p_global_coordination,ps_coordination,p_global_route,ps_route,sets
+covariate,34.5,25.5,0,0,4.5,5,1,5,200
+depth_down,4,6,0,0,5.5,5,3.5,5.5,200
+mean_spread,100,99.5,0,0,4,4,100,5,200
+no change,4.5,5,0,0,7,5.5,8,4.5,200
+plant_coordination,7,12,0,0,100,100,78,89,200
+plant_route,100,97.5,0,0,5.5,7,100,100,200
+unbalanced,6,2.5,0,0,8,10.5,6,5.5,200
+variance_up,100,95.5,0,0,7.5,6,100,4,200

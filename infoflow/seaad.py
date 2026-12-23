@@ -14,6 +14,7 @@ is read with h5py, in blocks, and the raw UMI counts are summed per donor and br
   * donor_table / donor_traits     donor metadata (from the objects, the donor spreadsheet and the
                                    pseudo-progression spreadsheet) and the numeric traits
 """
+
 import glob
 import json
 import os
@@ -80,6 +81,7 @@ def list_objects(source, prefix, sess=None):
                 out.append((os.path.relpath(p, source).replace(os.sep, "/"), os.path.getsize(p)))
         return sorted(out)
     import requests
+
     sess = sess or requests.Session()
     out, token = [], None
     for _ in range(1000):
@@ -108,13 +110,12 @@ def select_objects(objs, prefix):
                 donors[d] = (key, size, m.group("date"))
     if donors:
         dates = sorted({v[2] for v in donors.values()})
-        return {"mode": "donors", "release": dates[-1], "dates": dates,
-                "items": [(d, k, s) for d, (k, s, _) in sorted(donors.items())]}
+        return {"mode": "donors", "release": dates[-1], "dates": dates, "items": [(d, k, s) for d, (k, s, _) in sorted(donors.items())]}
     full = []
     for key, size in objs:
         if "previous_objects" in key or not key.startswith(prefix):
             continue
-        m = FULL_RE.match(key[len(prefix):])
+        m = FULL_RE.match(key[len(prefix) :])
         if m:
             full.append((m.group("date"), key, size))
     if full:
@@ -128,6 +129,7 @@ def download(source, key, size, dest, sess=None, tries=6):
     if not str(source).startswith("http"):
         return os.path.join(source, key)
     import requests
+
     sess = sess or requests.Session()
     url = source.rstrip("/") + "/" + key
     os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -142,7 +144,7 @@ def download(source, key, size, dest, sess=None, tries=6):
                 hdr = {"Range": f"bytes={have}-"} if have else {}
                 with sess.get(url, stream=True, timeout=(30, 300), headers=hdr) as r:
                     if r.status_code == 200 and have:
-                        have = 0          # server ignored the range: start again
+                        have = 0  # server ignored the range: start again
                     elif r.status_code not in (200, 206):
                         r.raise_for_status()
                     with open(part, "ab" if have else "wb") as fh:
@@ -156,7 +158,7 @@ def download(source, key, size, dest, sess=None, tries=6):
             return dest
         except Exception as e:  # noqa: BLE001
             LOG.warning("download %s (try %d): %s", key, k + 1, e)
-            time.sleep(min(300, 15 * 2 ** k))
+            time.sleep(min(300, 15 * 2**k))
     raise IOError(f"download failed: {key}")
 
 
@@ -168,6 +170,7 @@ def _str(v):
 def _read_node(f, node):
     """An obs/var column or index as a 1-D numpy array (strings or numbers)."""
     import h5py
+
     try:
         try:
             from anndata.io import read_elem
@@ -220,6 +223,7 @@ def obs_frame(f, want=None):
 
 def _shape(node):
     import h5py
+
     if isinstance(node, h5py.Dataset):
         return node.shape
     return tuple(int(x) for x in node.attrs["shape"])
@@ -227,6 +231,7 @@ def _shape(node):
 
 def _is_count_matrix(node, n_check=200000):
     import h5py
+
     if isinstance(node, h5py.Dataset):
         x = node[: min(200, node.shape[0])]
     else:
@@ -235,7 +240,7 @@ def _is_count_matrix(node, n_check=200000):
         if n == 0:
             return False
         mid = n // 2
-        x = np.concatenate([d[: min(n, n_check)], d[mid: min(n, mid + n_check)]])
+        x = np.concatenate([d[: min(n, n_check)], d[mid : min(n, mid + n_check)]])
     x = np.asarray(x, dtype=np.float64).ravel()
     x = x[x != 0]
     return len(x) > 0 and bool(np.all(np.abs(x - np.round(x)) < 1e-6)) and x.min() >= 0 and x.max() >= 1
@@ -280,6 +285,7 @@ def _sum_by_group(node, Gc, n_cells, n_genes, target_nnz=4e7):
     """Gc (groups x cells, CSC) times the count matrix, read block by block -> dense groups x genes."""
     import h5py
     from scipy.sparse import csc_matrix, csr_matrix
+
     S = np.zeros((Gc.shape[0], n_genes))
     if isinstance(node, h5py.Dataset):
         step = max(100, int(target_nnz // max(n_genes, 1)))
@@ -297,8 +303,7 @@ def _sum_by_group(node, Gc, n_cells, n_genes, target_nnz=4e7):
             a, b = indptr[s], indptr[e]
             if b == a:
                 continue
-            blk = csr_matrix((np.asarray(data[a:b], dtype=np.float64), np.asarray(ind[a:b]), indptr[s:e + 1] - a),
-                             shape=(e - s, n_genes))
+            blk = csr_matrix((np.asarray(data[a:b], dtype=np.float64), np.asarray(ind[a:b]), indptr[s : e + 1] - a), shape=(e - s, n_genes))
             S += (Gc[:, s:e] @ blk).toarray()
         return S, "csr"
     Gr = Gc.tocsr()
@@ -308,8 +313,7 @@ def _sum_by_group(node, Gc, n_cells, n_genes, target_nnz=4e7):
         a, b = indptr[j], indptr[k]
         if b == a:
             continue
-        blk = csc_matrix((np.asarray(data[a:b], dtype=np.float64), np.asarray(ind[a:b]), indptr[j:k + 1] - a),
-                         shape=(n_cells, k - j))
+        blk = csc_matrix((np.asarray(data[a:b], dtype=np.float64), np.asarray(ind[a:b]), indptr[j : k + 1] - a), shape=(n_cells, k - j))
         S[:, j:k] += (Gr @ blk).toarray()
     return S, "csc"
 
@@ -346,6 +350,7 @@ def aggregate(path, donor_hint=None):
     genes, meta (donor-level DataFrame of raw metadata values), info}."""
     import h5py
     from scipy.sparse import csr_matrix
+
     with h5py.File(path, "r") as f:
         obs, found = obs_frame(f)
         n = len(obs)
@@ -355,10 +360,18 @@ def aggregate(path, donor_hint=None):
             donor = np.array([donor_hint] * n, dtype=object)
         else:
             raise ValueError("no donor column and no donor in the file name")
-        cls = np.array([broad_class(a, b) for a, b in zip(obs["class"] if "class" in obs else [None] * n,
-                                                         obs["subclass"] if "subclass" in obs else [None] * n)], dtype=object)
-        multi = (obs["method"].astype(str).str.contains("multiome", case=False, na=False).values.astype(float)
-                 if "method" in obs else np.zeros(n))
+        cls = np.array(
+            [
+                broad_class(a, b)
+                for a, b in zip(obs["class"] if "class" in obs else [None] * n, obs["subclass"] if "subclass" in obs else [None] * n)
+            ],
+            dtype=object,
+        )
+        multi = (
+            obs["method"].astype(str).str.contains("multiome", case=False, na=False).values.astype(float)
+            if "method" in obs
+            else np.zeros(n)
+        )
         keep = np.array([c is not None for c in cls])
         key = pd.Series(donor[keep]).astype(str) + "|" + pd.Series(cls[keep]).astype(str)
         codes, uniq = pd.factorize(key)
@@ -373,18 +386,39 @@ def aggregate(path, donor_hint=None):
         n_nuc = np.asarray(G.sum(axis=1)).ravel()
         n_multi = np.asarray(G @ multi).ravel()
         mcols = [k for k in META_KEYS if k in obs]
-        meta = obs[mcols].assign(donor=donor).groupby("donor").agg(lambda v: next((x for x in v if x is not None and str(x) not in ("nan", "None", "")), None))
+        meta = (
+            obs[mcols]
+            .assign(donor=donor)
+            .groupby("donor")
+            .agg(lambda v: next((x for x in v if x is not None and str(x) not in ("nan", "None", "")), None))
+        )
         sub_counts = {}
         if "subclass" in obs:
             sc = pd.Series(obs["subclass"].astype(str).values)
             for (c, s), k in pd.crosstab(pd.Series(cls).astype(str), sc).stack().items():
                 if k:
                     sub_counts[f"{c}|{s}"] = int(k)
-        info = {"n_nuclei": int(n), "n_kept": int(keep.sum()), "counts": loc, "count_candidates": cands, "layout": layout,
-                "gene_column": gcol, "n_genes": int(shp[1]), "obs_columns": found, "class_by_subclass": sub_counts,
-                "donor_column_matches_file": (None if not (donor_hint and "donor" in obs) else bool(np.all(donor == donor_hint)))}
-    return {"S": S, "groups": np.array(uniq, dtype=str), "n_nuc": n_nuc, "n_multi": n_multi,
-            "genes": np.array(genes, dtype=str), "meta": meta, "info": info}
+        info = {
+            "n_nuclei": int(n),
+            "n_kept": int(keep.sum()),
+            "counts": loc,
+            "count_candidates": cands,
+            "layout": layout,
+            "gene_column": gcol,
+            "n_genes": int(shp[1]),
+            "obs_columns": found,
+            "class_by_subclass": sub_counts,
+            "donor_column_matches_file": (None if not (donor_hint and "donor" in obs) else bool(np.all(donor == donor_hint))),
+        }
+    return {
+        "S": S,
+        "groups": np.array(uniq, dtype=str),
+        "n_nuc": n_nuc,
+        "n_multi": n_multi,
+        "genes": np.array(genes, dtype=str),
+        "meta": meta,
+        "info": info,
+    }
 
 
 def save_aggregate(res, out_npz):
@@ -416,8 +450,8 @@ def load_region(pb_dir):
     counts, nser, fmul = {}, {}, {}
     for c, rows in parts.items():
         X = pd.concat(rows, axis=1).T.fillna(0)
-        X = X.groupby(level=0).sum()                 # same donor split over files
-        X = X.T.groupby(level=0).sum().T              # duplicated gene names
+        X = X.groupby(level=0).sum()  # same donor split over files
+        X = X.T.groupby(level=0).sum().T  # duplicated gene names
         X = X.loc[:, [g for g in X.columns if g and g.lower() not in ("nan", "none")]]
         counts[c] = X
         nser[c] = pd.Series(nuc[c]).reindex(X.index)
@@ -442,7 +476,7 @@ def read_sheet_table(path, key_pat=r"donor[ _]?id"):
         for h in range(min(15, len(df))):
             row = [str(x) for x in df.iloc[h].values]
             if any(re.search(key_pat, x, re.I) for x in row):
-                tab = df.iloc[h + 1:].copy()
+                tab = df.iloc[h + 1 :].copy()
                 tab.columns = [str(x).strip() for x in df.iloc[h].values]
                 tab = tab.loc[:, [c for c in tab.columns if c and c.lower() != "nan"]]
                 dc = next(c for c in tab.columns if re.search(key_pat, c, re.I))
@@ -530,13 +564,23 @@ def donor_traits(t):
         if k not in t:
             return pd.Series("", index=t.index)
         return t[k].map(lambda x: "" if x is None or (isinstance(x, float) and np.isnan(x)) else str(x).strip().lower())
+
     cog = lower("cognitive")
     out["dementia"] = np.where(cog.str.contains("no dementia"), 0.0, np.where(cog.str.contains("dementia"), 1.0, np.nan))
     ad = lower("adnc")
-    out["trait_adnc"] = [0.0 if "not" in a else 1.0 if "low" in a else 2.0 if "intermediate" in a else 3.0 if "high" in a else np.nan for a in ad]
+    out["trait_adnc"] = [
+        0.0 if "not" in a else 1.0 if "low" in a else 2.0 if "intermediate" in a else 3.0 if "high" in a else np.nan for a in ad
+    ]
     out["trait_braak"] = [_roman(x) if x not in ("", "nan", "none") and "ref" not in x else np.nan for x in lower("braak")]
     ce = lower("cerad")
-    out["trait_cerad"] = [0.0 if "absent" in a or a in ("none", "0") else 1.0 if "sparse" in a else 2.0 if "moderate" in a else 3.0 if "frequent" in a else np.nan for a in ce]
+    out["trait_cerad"] = [
+        (
+            0.0
+            if "absent" in a or a in ("none", "0")
+            else 1.0 if "sparse" in a else 2.0 if "moderate" in a else 3.0 if "frequent" in a else np.nan
+        )
+        for a in ce
+    ]
     out["trait_thal"] = [_num(x) if "thal" in x or x.strip().isdigit() else np.nan for x in lower("thal")]
     if "cps" in t:
         out["trait_cps"] = pd.to_numeric(t["cps"], errors="coerce").values
@@ -545,9 +589,25 @@ def donor_traits(t):
     out["sex"] = np.where(sx.str.startswith("m"), 1.0, np.where(sx.str.startswith("f"), 0.0, np.nan))
     out["pmi"] = [_num(x) for x in lower("pmi")]
     sv = lower("severe")
-    out["severe"] = np.where(sv.isin(["y", "yes", "true", "1", "1.0"]), 1.0, np.where(sv.isin(["n", "no", "false", "0", "0.0"]), 0.0, np.nan))
+    out["severe"] = np.where(
+        sv.isin(["y", "yes", "true", "1", "1.0"]), 1.0, np.where(sv.isin(["n", "no", "false", "0", "0.0"]), 0.0, np.nan)
+    )
     return out
 
 
-__all__ = ["S3", "REGIONS", "parse_s3_listing", "list_objects", "select_objects", "download", "aggregate", "save_aggregate",
-           "load_region", "read_sheet_table", "donor_table", "donor_traits", "broad_class", "CLASSES"]
+__all__ = [
+    "S3",
+    "REGIONS",
+    "parse_s3_listing",
+    "list_objects",
+    "select_objects",
+    "download",
+    "aggregate",
+    "save_aggregate",
+    "load_region",
+    "read_sheet_table",
+    "donor_table",
+    "donor_traits",
+    "broad_class",
+    "CLASSES",
+]

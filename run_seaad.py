@@ -21,6 +21,7 @@ the same pseudobulk construction, normalisation, filters and statistics:
 
 Usage:  python run_seaad.py --config seaad_config.json [--stage fetch|analyze|all]
 """
+
 import argparse
 import json
 import multiprocessing as mp
@@ -54,11 +55,22 @@ META_URLS = {
 
 
 def defaults(cfg):
-    d = {"source": SA.S3, "regions": dict(SA.REGIONS), "meta_urls": dict(META_URLS), "dl_workers": 12, "threads": 64,
-         "min_group": 15, "min_cells": 50, "min_lib": 2e4, "seed": 20261212, "n_bootstrap": 2000, "n_perm_sample_labels": 10000,
-         "rosmap_pathways": os.path.join(HERE, "results", "extension", "pathway_shifts_V4.csv.gz"),
-         "rosmap_celltype": os.path.join(HERE, "results", "extension", "celltype_summary.csv"),
-         "rosmap_traits": os.path.join(HERE, "results", "extension", "trait_associations.csv")}
+    d = {
+        "source": SA.S3,
+        "regions": dict(SA.REGIONS),
+        "meta_urls": dict(META_URLS),
+        "dl_workers": 12,
+        "threads": 64,
+        "min_group": 15,
+        "min_cells": 50,
+        "min_lib": 2e4,
+        "seed": 20261212,
+        "n_bootstrap": 2000,
+        "n_perm_sample_labels": 10000,
+        "rosmap_pathways": os.path.join(HERE, "results", "extension", "pathway_shifts_V4.csv.gz"),
+        "rosmap_celltype": os.path.join(HERE, "results", "extension", "celltype_summary.csv"),
+        "rosmap_traits": os.path.join(HERE, "results", "extension", "trait_associations.csv"),
+    }
     for k, v in d.items():
         cfg.setdefault(k, v)
     cfg.setdefault("pb_dir", os.path.join(cfg["data_dir"], "pb"))
@@ -83,9 +95,18 @@ def _fetch_one(a):
         res = SA.aggregate(path, donor)
         SA.save_aggregate(res, out)
         info = res["info"]
-        return {**row, "status": "ok", "download_s": round(t1 - t0, 1), "aggregate_s": round(time.time() - t1, 1),
-                "n_nuclei": info["n_nuclei"], "n_kept": info["n_kept"], "counts": info["counts"], "layout": info["layout"],
-                "n_groups": int(len(res["groups"])), "n_genes": info["n_genes"]}
+        return {
+            **row,
+            "status": "ok",
+            "download_s": round(t1 - t0, 1),
+            "aggregate_s": round(time.time() - t1, 1),
+            "n_nuclei": info["n_nuclei"],
+            "n_kept": info["n_kept"],
+            "counts": info["counts"],
+            "layout": info["layout"],
+            "n_groups": int(len(res["groups"])),
+            "n_genes": info["n_genes"],
+        }
     except Exception as e:  # noqa: BLE001
         LOG.error("%s: %s", key, traceback.format_exc())
         return {**row, "status": f"error: {e!r}"}
@@ -96,6 +117,7 @@ def _fetch_one(a):
 
 def fetch_meta(cfg):
     import requests
+
     os.makedirs(cfg["meta_dir"], exist_ok=True)
     out = {}
     for name, url in cfg["meta_urls"].items():
@@ -124,8 +146,14 @@ def stage_fetch(cfg):
             LOG.error("listing %s: %s", prefix, traceback.format_exc())
             inv["regions"][region] = {"status": f"listing error: {e!r}"}
             continue
-        inv["regions"][region] = {"prefix": prefix, "n_objects_listed": len(objs), "mode": sel["mode"], "release": sel.get("release"),
-                                  "n_files": len(sel["items"]), "total_GB": round(sum(s for _, _, s in sel["items"]) / 1e9, 2)}
+        inv["regions"][region] = {
+            "prefix": prefix,
+            "n_objects_listed": len(objs),
+            "mode": sel["mode"],
+            "release": sel.get("release"),
+            "n_files": len(sel["items"]),
+            "total_GB": round(sum(s for _, _, s in sel["items"]) / 1e9, 2),
+        }
         LOG.info("SEA-AD %s: %s", region, inv["regions"][region])
         jobs += [(region, d, k, s, cfg) for d, k, s in sel["items"]]
     inv["meta"] = fetch_meta(cfg)
@@ -136,11 +164,18 @@ def stage_fetch(cfg):
             for k, r in enumerate(pool.imap_unordered(_fetch_one, jobs), 1):
                 rows.append(r)
                 if k % 10 == 0 or k == len(jobs):
-                    LOG.info("SEA-AD files done: %d/%d (errors so far: %d)", k, len(jobs),
-                             sum(str(x["status"]).startswith("error") for x in rows))
+                    LOG.info(
+                        "SEA-AD files done: %d/%d (errors so far: %d)",
+                        k,
+                        len(jobs),
+                        sum(str(x["status"]).startswith("error") for x in rows),
+                    )
     st = pd.DataFrame(rows)
-    inv["files"] = {"n": int(len(st)), "status": st.status.str.split(":").str[0].value_counts().to_dict() if len(st) else {},
-                    "errors": st[st.status.str.startswith("error")][["key", "status"]].to_dict("records") if len(st) else []}
+    inv["files"] = {
+        "n": int(len(st)),
+        "status": st.status.str.split(":").str[0].value_counts().to_dict() if len(st) else {},
+        "errors": st[st.status.str.startswith("error")][["key", "status"]].to_dict("records") if len(st) else [],
+    }
     if len(st):
         st.drop(columns=["key"]).to_csv(os.path.join(cfg["results_dir"], "01_data", "seaad_files.csv"), index=False)
     # what the objects hold (one info file per region is enough; the class mapping is summed over files)
@@ -152,11 +187,18 @@ def stage_fetch(cfg):
             for p in infos:
                 for k2, v in json.load(open(p)).get("class_by_subclass", {}).items():
                     agg[k2] = agg.get(k2, 0) + v
-            inv["regions"].setdefault(region, {}).update({
-                "obs_columns": first.get("obs_columns"), "counts": first.get("counts"), "count_candidates": first.get("count_candidates"),
-                "layout": first.get("layout"), "gene_column": first.get("gene_column"), "n_genes": first.get("n_genes"),
-                "nuclei_by_class_and_subclass": agg,
-                "donor_column_matches_file_name": sorted({str(json.load(open(p)).get("donor_column_matches_file")) for p in infos})})
+            inv["regions"].setdefault(region, {}).update(
+                {
+                    "obs_columns": first.get("obs_columns"),
+                    "counts": first.get("counts"),
+                    "count_candidates": first.get("count_candidates"),
+                    "layout": first.get("layout"),
+                    "gene_column": first.get("gene_column"),
+                    "n_genes": first.get("n_genes"),
+                    "nuclei_by_class_and_subclass": agg,
+                    "donor_column_matches_file_name": sorted({str(json.load(open(p)).get("donor_column_matches_file")) for p in infos}),
+                }
+            )
     write_json(inv, os.path.join(cfg["results_dir"], "01_data", "seaad_fetch.json"))
     return inv
 
@@ -164,9 +206,18 @@ def stage_fetch(cfg):
 # --------------------------------------------------------------------------- entries
 def build_entries(cfg, resolver):
     from scipy.stats import mannwhitneyu
+
     ents, info = [], {}
-    sheet = SA.read_sheet_table(os.path.join(cfg["meta_dir"], "donor.xlsx")) if os.path.exists(os.path.join(cfg["meta_dir"], "donor.xlsx")) else None
-    cps = SA.read_sheet_table(os.path.join(cfg["meta_dir"], "cps.xlsx")) if os.path.exists(os.path.join(cfg["meta_dir"], "cps.xlsx")) else None
+    sheet = (
+        SA.read_sheet_table(os.path.join(cfg["meta_dir"], "donor.xlsx"))
+        if os.path.exists(os.path.join(cfg["meta_dir"], "donor.xlsx"))
+        else None
+    )
+    cps = (
+        SA.read_sheet_table(os.path.join(cfg["meta_dir"], "cps.xlsx"))
+        if os.path.exists(os.path.join(cfg["meta_dir"], "cps.xlsx"))
+        else None
+    )
     info["donor_sheet_columns"] = None if sheet is None else list(map(str, sheet.columns))
     info["cps_sheet_columns"] = None if cps is None else list(map(str, cps.columns))
     for region in cfg["regions"]:
@@ -176,11 +227,15 @@ def build_entries(cfg, resolver):
             continue
         dt, src = SA.donor_table(meta, sheet, cps, region)
         tra = SA.donor_traits(dt)
-        ri = {"n_donors": int(len(tra)), "metadata_sources": src,
-              "dementia": tra.dementia.value_counts(dropna=False).rename(str).to_dict(),
-              "adnc": tra.trait_adnc.value_counts(dropna=False).rename(str).to_dict(),
-              "severe": tra.severe.value_counts(dropna=False).rename(str).to_dict(),
-              "trait_coverage": {c: float(tra[c].notna().mean()) for c in tra.columns}, "classes": {}}
+        ri = {
+            "n_donors": int(len(tra)),
+            "metadata_sources": src,
+            "dementia": tra.dementia.value_counts(dropna=False).rename(str).to_dict(),
+            "adnc": tra.trait_adnc.value_counts(dropna=False).rename(str).to_dict(),
+            "severe": tra.severe.value_counts(dropna=False).rename(str).to_dict(),
+            "trait_coverage": {c: float(tra[c].notna().mean()) for c in tra.columns},
+            "classes": {},
+        }
         for cls in SA.CLASSES:
             if cls not in counts:
                 continue
@@ -194,14 +249,18 @@ def build_entries(cfg, resolver):
             tr["fmulti"] = fmul[cls].reindex(X.index).astype(float).values
             depth = ["loglib", "lognuc"] + (["fmulti"] if tr["fmulti"].std() > 0.01 else [])
             covs = [c for c in ("age", "sex", "pmi") if tr[c].notna().mean() > 0.8]
-            ci = {"n_donors": int(len(X)), "n_genes": int(X.shape[1]), "median_nuclei": float(nn.median()),
-                  "dementia": tr.dementia.value_counts().rename(str).to_dict(), "covariates": covs + depth}
+            ci = {
+                "n_donors": int(len(X)),
+                "n_genes": int(X.shape[1]),
+                "median_nuclei": float(nn.median()),
+                "dementia": tr.dementia.value_counts().rename(str).to_dict(),
+                "covariates": covs + depth,
+            }
             ri["classes"][cls] = ci
             if len(X) < 30:
                 continue
             Xs = RP.to_symbols(X, resolver)
-            contrasts = {"Dementia": (tr.dementia.notna(), tr.dementia == 0),
-                         "ADNC": (tr.trait_adnc.isin([0, 1, 3]), tr.trait_adnc <= 1)}
+            contrasts = {"Dementia": (tr.dementia.notna(), tr.dementia == 0), "ADNC": (tr.trait_adnc.isin([0, 1, 3]), tr.trait_adnc <= 1)}
             if (tr.severe == 1).sum() >= 3:
                 contrasts["Dementia_noSevere"] = (tr.dementia.notna() & (tr.severe != 1), tr.dementia == 0)
             for name, (sel, h) in contrasts.items():
@@ -210,8 +269,14 @@ def build_entries(cfg, resolver):
                 ci[f"{name}_n"] = [int((~hh).sum()), int(hh.sum())]
                 if (~hh).sum() < cfg["min_group"] or hh.sum() < cfg["min_group"]:
                     continue
-                spec = {"key": f"SEAAD_{region}_{cls}_{name}", "regime": "Neuro", "study": f"SEAAD_{region}", "tissue": cls,
-                        "set": "celltype", "block": f"SEAAD_{region}"}
+                spec = {
+                    "key": f"SEAAD_{region}_{cls}_{name}",
+                    "regime": "Neuro",
+                    "study": f"SEAAD_{region}",
+                    "tissue": cls,
+                    "set": "celltype",
+                    "block": f"SEAAD_{region}",
+                }
                 ents.append(RE.entry("cc", spec, X.loc[sel], Xs.loc[sel], hh, adjust=tr.loc[sel, depth + covs]))
             spec = {"key": f"SEAAD_{region}_{cls}_traits", "regime": "Neuro", "study": f"SEAAD_{region}", "tissue": cls, "set": "trait"}
             ents.append(RE.entry("trait", spec, X, Xs, (tr.dementia == 0).values, traits=tr, covars=covs + depth))
@@ -271,6 +336,7 @@ def _cat(parts, path):
 
 def concordance(cc, ros_path):
     from scipy.stats import binomtest, spearmanr
+
     if not os.path.exists(ros_path):
         return pd.DataFrame()
     ros = pd.read_csv(ros_path)
@@ -282,18 +348,33 @@ def concordance(cc, ros_path):
             rp = ros[ros.Cohort == f"snRNA_{cls}_{rc}"][["Pathway", "dCI", "sig"]]
             if not len(rp):
                 continue
-            m = r["pathways"][["Pathway", "dCI", "sig"]].merge(rp, on="Pathway", suffixes=("_seaad", "_rosmap")).dropna(subset=["dCI_seaad", "dCI_rosmap"])
+            m = (
+                r["pathways"][["Pathway", "dCI", "sig"]]
+                .merge(rp, on="Pathway", suffixes=("_seaad", "_rosmap"))
+                .dropna(subset=["dCI_seaad", "dCI_rosmap"])
+            )
             if len(m) < 10:
                 continue
             rho, p = spearmanr(m.dCI_seaad, m.dCI_rosmap)
             s = m[m.sig_rosmap.astype(bool)]
             nz = s[(s.dCI_seaad != 0) & (s.dCI_rosmap != 0)]
             same = int((np.sign(nz.dCI_seaad) == np.sign(nz.dCI_rosmap)).sum())
-            rows.append({"seaad": key, "region": region, "class": cls, "contrast": contrast, "rosmap": f"snRNA_{cls}_{rc}",
-                         "n_pathways": int(len(m)), "spearman_rho": float(rho), "p": float(p),
-                         "n_rosmap_sig": int(len(s)), "n_same_sign_on_rosmap_sig": same,
-                         "p_sign_on_rosmap_sig": float(binomtest(same, len(nz), 0.5, alternative="greater").pvalue) if len(nz) else np.nan,
-                         "frac_seaad_positive_on_rosmap_sig": float(np.mean(s.dCI_seaad > 0)) if len(s) else np.nan})
+            rows.append(
+                {
+                    "seaad": key,
+                    "region": region,
+                    "class": cls,
+                    "contrast": contrast,
+                    "rosmap": f"snRNA_{cls}_{rc}",
+                    "n_pathways": int(len(m)),
+                    "spearman_rho": float(rho),
+                    "p": float(p),
+                    "n_rosmap_sig": int(len(s)),
+                    "n_same_sign_on_rosmap_sig": same,
+                    "p_sign_on_rosmap_sig": float(binomtest(same, len(nz), 0.5, alternative="greater").pvalue) if len(nz) else np.nan,
+                    "frac_seaad_positive_on_rosmap_sig": float(np.mean(s.dCI_seaad > 0)) if len(s) else np.nan,
+                }
+            )
     return pd.DataFrame(rows)
 
 
@@ -306,9 +387,24 @@ def collect(good, out, cfg):
         summ.to_csv(os.path.join(out, "02_celltype", "seaad_celltype_summary.csv"), index=False)
         _cat([r["pathways"] for r in cc], os.path.join(out, "02_celltype", "seaad_pathways.csv.gz"))
         _cat([r.get("adjusted_pathways") for r in cc], os.path.join(out, "02_celltype", "seaad_adjusted_pathways.csv.gz"))
-        keep = ["key", "n_disease", "n_control", "n_pathways", "n_sig_bh", "median_dCI", "median_dCI_ci_lo", "median_dCI_ci_hi",
-                "frac_dCI_positive", "p_wilcoxon_dCI", "mapping_rho"]
-        tests["celltype"] = summ[[c for c in keep if c in summ] + [c for c in summ.columns if c.startswith("adj_") or c in ("gpr_auc_CI", "gpr_auc_GD")]].round(6).to_dict("records")
+        keep = [
+            "key",
+            "n_disease",
+            "n_control",
+            "n_pathways",
+            "n_sig_bh",
+            "median_dCI",
+            "median_dCI_ci_lo",
+            "median_dCI_ci_hi",
+            "frac_dCI_positive",
+            "p_wilcoxon_dCI",
+            "mapping_rho",
+        ]
+        tests["celltype"] = (
+            summ[[c for c in keep if c in summ] + [c for c in summ.columns if c.startswith("adj_") or c in ("gpr_auc_CI", "gpr_auc_GD")]]
+            .round(6)
+            .to_dict("records")
+        )
     tt = _cat([r.get("traits") for r in good if r["kind"] == "trait"], os.path.join(out, "03_traits", "seaad_trait_associations.csv"))
     _cat([r.get("trait_pathways") for r in good if r["kind"] == "trait"], os.path.join(out, "03_traits", "seaad_trait_pathways.csv.gz"))
     if len(tt):
@@ -329,10 +425,23 @@ def collect(good, out, cfg):
             d = {}
             if len(row):
                 r0 = row.iloc[0]
-                d.update({"median_dCI": float(r0.median_dCI), "ci": [float(r0.median_dCI_ci_lo), float(r0.median_dCI_ci_hi)],
-                          "p_wilcoxon": float(r0.p_wilcoxon_dCI), "n_sig_bh": int(r0.n_sig_bh),
-                          "n": [int(r0.n_disease), int(r0.n_control)]})
-                for c in ("adj_median_beta", "adj_median_beta_adj", "adj_n_positive_adj", "adj_n_pathways", "adj_p_sign_adj", "adj_n_sig_adj"):
+                d.update(
+                    {
+                        "median_dCI": float(r0.median_dCI),
+                        "ci": [float(r0.median_dCI_ci_lo), float(r0.median_dCI_ci_hi)],
+                        "p_wilcoxon": float(r0.p_wilcoxon_dCI),
+                        "n_sig_bh": int(r0.n_sig_bh),
+                        "n": [int(r0.n_disease), int(r0.n_control)],
+                    }
+                )
+                for c in (
+                    "adj_median_beta",
+                    "adj_median_beta_adj",
+                    "adj_n_positive_adj",
+                    "adj_n_pathways",
+                    "adj_p_sign_adj",
+                    "adj_n_sig_adj",
+                ):
                     if c in r0 and pd.notna(r0[c]):
                         d[c] = float(r0[c])
             if len(con):
@@ -341,7 +450,9 @@ def collect(good, out, cfg):
                     d["concordance_rho"], d["concordance_p"] = float(c1.spearman_rho.iloc[0]), float(c1.p.iloc[0])
             if len(tt):
                 t1 = tt[(tt.Cohort == f"SEAAD_{region}_{cls}_traits") & (tt.score == "CS") & (tt.adjustment == "covariates")]
-                d["dose_response_adjusted"] = {r.trait: {"beta": float(r.estimate), "p": float(r.p), "q": float(r.q), "n": int(r.n)} for r in t1.itertuples()}
+                d["dose_response_adjusted"] = {
+                    r.trait: {"beta": float(r.estimate), "p": float(r.p), "q": float(r.q), "n": int(r.n)} for r in t1.itertuples()
+                }
             pre[k] = d
     tests["prespecified_neurons_primary"] = pre
     write_json(tests, os.path.join(out, "08_tests", "tests.json"))
@@ -350,8 +461,10 @@ def collect(good, out, cfg):
 
 def figures(out, cfg):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     d = os.path.join(out, "09_figures")
     try:
         s = pd.read_csv(os.path.join(out, "02_celltype", "seaad_celltype_summary.csv"))
@@ -408,9 +521,22 @@ def figures(out, cfg):
 
 
 def report(out, tests, errs, info):
-    L = ["# SEA-AD replication of the cell-type analysis", time.strftime("%Y-%m-%d %H:%M:%S"), "", f"Errors: {len(errs)}", "",
-         "## Cohort construction", "```", json.dumps(info, indent=1, default=str)[:60000], "```", "",
-         "## Tests", "```", json.dumps(tests, indent=1, default=str)[:200000], "```"]
+    L = [
+        "# SEA-AD replication of the cell-type analysis",
+        time.strftime("%Y-%m-%d %H:%M:%S"),
+        "",
+        f"Errors: {len(errs)}",
+        "",
+        "## Cohort construction",
+        "```",
+        json.dumps(info, indent=1, default=str)[:60000],
+        "```",
+        "",
+        "## Tests",
+        "```",
+        json.dumps(tests, indent=1, default=str)[:200000],
+        "```",
+    ]
     open(os.path.join(out, "SUMMARY.md"), "w").write("\n".join(L))
 
 

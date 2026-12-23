@@ -1,7 +1,9 @@
 """Diagnostic figures written with every run."""
+
 import os
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
@@ -27,8 +29,9 @@ def fig_mi_decay(decay, outdir):
         fig, axes = plt.subplots(len(modes), 3, figsize=(13, 3.6 * len(modes)), squeeze=False)
         for i, mode in enumerate(modes):
             d = d0[d0["mode"] == mode]
-            for j, (pref, title) in enumerate([("meanMI_", "Raw MI"), ("meanWMI_", "Weighted MI (MI/L$^2$)"),
-                                               ("meanExcess_", "Excess MI (observed - permutation null)")]):
+            for j, (pref, title) in enumerate(
+                [("meanMI_", "Raw MI"), ("meanWMI_", "Weighted MI (MI/L$^2$)"), ("meanExcess_", "Excess MI (observed - permutation null)")]
+            ):
                 ax = axes[i, j]
                 for reg in ("Cancer", "Neuro"):
                     s = d[d["Regime"] == reg]

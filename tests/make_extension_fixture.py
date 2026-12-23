@@ -7,6 +7,7 @@ Writes: tumour-only TCGA-like projects with survival records, GEO-like files for
 GEO studies, single-nucleus pseudobulk files and a cell annotation table, and adds
 neuropathology traits to the ROSMAP and MSBB clinical tables.
 """
+
 import glob
 import gzip
 import io
@@ -41,18 +42,29 @@ for p, n in (("TCGA-PA1", 120), ("TCGA-PA2", 100), ("TCGA-PA3", 90), ("TCGA-PA4"
     case = [f"{p}-{i:04d}" for i in range(n)]
     sid = [f"{c}-01A" for c in case]
     pd.DataFrame(X.round(4), index=pd.Index(sid, name="sample_id"), columns=sym).to_csv(
-        os.path.join(d, "expression_log2tpm.csv.gz"), compression="gzip")
+        os.path.join(d, "expression_log2tpm.csv.gz"), compression="gzip"
+    )
     pd.DataFrame({"sample_id": sid, "case_id": case, "sample_type": "Primary Tumor", "healthy": False}).to_csv(
-        os.path.join(d, "samples.csv"), index=False)
+        os.path.join(d, "samples.csv"), index=False
+    )
     haz = np.exp(0.5 * latent)
     t_ev = rng.exponential(1500 / haz)
     t_c = rng.uniform(200, 3000, n)
     t_pf = rng.exponential(900 / haz)
     for i in range(n):
-        cdr.append({"bcr_patient_barcode": case[i], "type": p[5:], "age_at_initial_pathologic_diagnosis": int(rng.integers(35, 85)),
-                    "gender": rng.choice(["MALE", "FEMALE"]), "ajcc_pathologic_tumor_stage": rng.choice(["Stage I", "Stage IIA", "Stage III", "Stage IV"]),
-                    "OS": int(t_ev[i] < t_c[i]), "OS.time": round(min(t_ev[i], t_c[i])),
-                    "PFI": int(t_pf[i] < t_c[i]), "PFI.time": round(min(t_pf[i], t_c[i]))})
+        cdr.append(
+            {
+                "bcr_patient_barcode": case[i],
+                "type": p[5:],
+                "age_at_initial_pathologic_diagnosis": int(rng.integers(35, 85)),
+                "gender": rng.choice(["MALE", "FEMALE"]),
+                "ajcc_pathologic_tumor_stage": rng.choice(["Stage I", "Stage IIA", "Stage III", "Stage IV"]),
+                "OS": int(t_ev[i] < t_c[i]),
+                "OS.time": round(min(t_ev[i], t_c[i])),
+                "PFI": int(t_pf[i] < t_c[i]),
+                "PFI.time": round(min(t_pf[i], t_c[i])),
+            }
+        )
 pd.DataFrame(cdr).to_csv(os.path.join(root, "tcga_cdr.csv"), index=False)
 
 # ---------------- GEO-like studies ----------------
@@ -60,8 +72,11 @@ geo = os.path.join(root, "geo")
 
 
 def series_matrix(path, gsm, titles, chars, table=None):
-    L = ["!Series_title\t\"fixture\"", "!Sample_title\t" + "\t".join(f'"{t}"' for t in titles),
-         "!Sample_geo_accession\t" + "\t".join(f'"{g}"' for g in gsm)]
+    L = [
+        '!Series_title\t"fixture"',
+        "!Sample_title\t" + "\t".join(f'"{t}"' for t in titles),
+        "!Sample_geo_accession\t" + "\t".join(f'"{g}"' for g in gsm),
+    ]
     for tag, vals in chars.items():
         L.append("!Sample_characteristics_ch1\t" + "\t".join(f'"{tag}: {v}"' for v in vals))
     L.append("!series_matrix_table_begin")
@@ -92,11 +107,17 @@ titles = [f"C_{i:04d}" for i in range(nc)] + [f"H_{i:04d}" for i in range(nd)]
 gsm = [f"GSM9{100 + i}" for i in range(nc + nd)]
 dis = np.array([0] * nc + [1] * nd, float)
 X, _ = simulate(nc + nd, dis, 0.8)
-counts = pd.DataFrame(np.round(2 ** X).T, index=[f"{e}.{k % 7 + 1}" for k, e in enumerate(ens)], columns=titles)
+counts = pd.DataFrame(np.round(2**X).T, index=[f"{e}.{k % 7 + 1}" for k, e in enumerate(ens)], columns=titles)
 counts.to_csv(os.path.join(d, "GSE64810_mlhd_DESeq2_norm_counts_adjust.txt.gz"), sep="\t", compression="gzip")
-series_matrix(os.path.join(d, "GSE64810_series_matrix.txt.gz"), gsm, titles,
-              {"diagnosis": ["Neurologically normal"] * nc + ["Huntington's Disease"] * nd,
-               "vonsattel grade": ["NA"] * nc + list(rng.choice([2, 3, 4], nd))})
+series_matrix(
+    os.path.join(d, "GSE64810_series_matrix.txt.gz"),
+    gsm,
+    titles,
+    {
+        "diagnosis": ["Neurologically normal"] * nc + ["Huntington's Disease"] * nd,
+        "vonsattel grade": ["NA"] * nc + list(rng.choice([2, 3, 4], nd)),
+    },
+)
 
 # GSE68719: PD, titles carry the group
 d = os.path.join(geo, "GSE68719")
@@ -105,8 +126,9 @@ nc, nd = 25, 22
 titles = [f"C_{i:04d} [reanalysis]" for i in range(nc)] + [f"P_{i:04d} [reanalysis]" for i in range(nd)]
 gsm = [f"GSM8{100 + i}" for i in range(nc + nd)]
 X, _ = simulate(nc + nd, np.array([0] * nc + [1] * nd, float), 0.6)
-pd.DataFrame(np.round(2 ** X).T, index=sym, columns=[t.split(" ")[0] for t in titles]).to_csv(
-    os.path.join(d, "GSE68719_mlpd_PCG_DESeq2_norm_counts.txt.gz"), sep="\t", compression="gzip")
+pd.DataFrame(np.round(2**X).T, index=sym, columns=[t.split(" ")[0] for t in titles]).to_csv(
+    os.path.join(d, "GSE68719_mlpd_PCG_DESeq2_norm_counts.txt.gz"), sep="\t", compression="gzip"
+)
 series_matrix(os.path.join(d, "GSE68719_series_matrix.txt.gz"), gsm, titles, {"tissue": ["BA9"] * (nc + nd)})
 
 # GSE33000: AD and HD vs non-demented, two-colour array (log ratios)
@@ -116,8 +138,13 @@ grp = ["non-demented"] * 30 + ["Alzheimer's disease"] * 35 + ["Huntington's dise
 gsm = [f"GSM7{100 + i}" for i in range(len(grp))]
 X, _ = simulate(len(grp), np.array([g != "non-demented" for g in grp], float), 0.7, mean=0.0)
 probes = [str(10000000 + k) for k in range(G)]
-series_matrix(os.path.join(d, "GSE33000_series_matrix.txt.gz"), gsm, [f"s{i}" for i in range(len(grp))],
-              {"disease status": grp}, pd.DataFrame((X - 1).T, index=probes, columns=gsm))
+series_matrix(
+    os.path.join(d, "GSE33000_series_matrix.txt.gz"),
+    gsm,
+    [f"s{i}" for i in range(len(grp))],
+    {"disease status": grp},
+    pd.DataFrame((X - 1).T, index=probes, columns=gsm),
+)
 annot(os.path.join(d, "GPL4372.annot.gz"), probes, sym)
 
 # GSE132903: AD vs ND, Illumina
@@ -127,8 +154,13 @@ grp = ["ND"] * 30 + ["AD"] * 28
 gsm = [f"GSM6{100 + i}" for i in range(len(grp))]
 X, _ = simulate(len(grp), np.array([g == "AD" for g in grp], float), 0.5, mean=7.0)
 probes = [f"ILMN_{1000000 + k}" for k in range(G)]
-series_matrix(os.path.join(d, "GSE132903_series_matrix.txt.gz"), gsm, [f"t{i}" for i in range(len(grp))],
-              {"diagnosis": grp}, pd.DataFrame(X.T, index=probes, columns=gsm))
+series_matrix(
+    os.path.join(d, "GSE132903_series_matrix.txt.gz"),
+    gsm,
+    [f"t{i}" for i in range(len(grp))],
+    {"diagnosis": grp},
+    pd.DataFrame(X.T, index=probes, columns=gsm),
+)
 annot(os.path.join(d, "GPL10558.annot.gz"), probes, sym)
 
 # GSE124439: ALS, frontal and motor cortex, per-sample counts in RAW.tar
@@ -152,8 +184,12 @@ with tarfile.open(os.path.join(d, "GSE124439_RAW.tar"), "w") as tf:
         info = tarfile.TarInfo(f"{g}_counts.txt.gz")
         info.size = len(raw)
         tf.addfile(info, io.BytesIO(raw))
-series_matrix(os.path.join(d, "GSE124439_series_matrix.txt.gz"), gsm, [f"{r[0]}_{k}" for k, r in enumerate(rows)],
-              {"sample group": [r[1] for r in rows], "cns subregion": [r[2] for r in rows], "subject id": [r[0] for r in rows]})
+series_matrix(
+    os.path.join(d, "GSE124439_series_matrix.txt.gz"),
+    gsm,
+    [f"{r[0]}_{k}" for k, r in enumerate(rows)],
+    {"sample group": [r[1] for r in rows], "cns subregion": [r[2] for r in rows], "subject id": [r[0] for r in rows]},
+)
 
 # ---------------- ROSMAP clinical: all processed and harmonized individuals, with traits ----------------
 clin_p = glob.glob(os.path.join(root, "ampad", "rosmap_meta", "ROSMAP_clinical.csv"))[0]
@@ -171,13 +207,20 @@ for i in tp.iloc[:, 0].astype(str):
 ids = sorted(known)
 cog = np.array([int(float(known[i])) if str(known[i]).replace(".", "").isdigit() else 1 for i in ids])
 sev = np.select([cog == 1, np.isin(cog, [2, 3])], [0, 1], 2).astype(float)
-clin = pd.DataFrame({"projid": [str(10100000 + k) for k in range(len(ids))], "individualID": ids, "cogdx": cog,
-                     "braaksc": np.clip(np.round(sev * 2 + rng.normal(1.5, 1, len(ids))), 0, 6).astype(int),
-                     "ceradsc": np.clip(4 - np.round(sev + rng.normal(1, 0.7, len(ids))), 1, 4).astype(int),
-                     "age_death": np.where(rng.random(len(ids)) < 0.1, "90+", rng.uniform(70, 89, len(ids)).round(1).astype(str)),
-                     "msex": rng.integers(0, 2, len(ids)), "pmi": rng.uniform(2, 20, len(ids)).round(1)})
+clin = pd.DataFrame(
+    {
+        "projid": [str(10100000 + k) for k in range(len(ids))],
+        "individualID": ids,
+        "cogdx": cog,
+        "braaksc": np.clip(np.round(sev * 2 + rng.normal(1.5, 1, len(ids))), 0, 6).astype(int),
+        "ceradsc": np.clip(4 - np.round(sev + rng.normal(1, 0.7, len(ids))), 1, 4).astype(int),
+        "age_death": np.where(rng.random(len(ids)) < 0.1, "90+", rng.uniform(70, 89, len(ids)).round(1).astype(str)),
+        "msex": rng.integers(0, 2, len(ids)),
+        "pmi": rng.uniform(2, 20, len(ids)).round(1),
+    }
+)
 clin.to_csv(clin_p, index=False)
-os.makedirs(os.path.join(root, "ampad", "copy2"), exist_ok=True)      # a second copy, as on the cluster
+os.makedirs(os.path.join(root, "ampad", "copy2"), exist_ok=True)  # a second copy of the clinical file
 clin.to_csv(os.path.join(root, "ampad", "copy2", "rosmap_clinical.csv"), index=False)
 
 # ---------------- MSBB: traits for regional dose-response ----------------
@@ -194,18 +237,24 @@ sn = os.path.join(root, "snrna", "pseudobulk")
 os.makedirs(sn, exist_ok=True)
 pick = clin.sample(110, random_state=3)
 ann = []
-for name, cls in (("Exc", "excitatory"), ("Inh", "inhibitory"), ("Ast", "astrocyte"), ("Oli", "oligodendrocyte"),
-                  ("OPC", "opc"), ("Mic", "microglia")):
+for name, cls in (
+    ("Exc", "excitatory"),
+    ("Inh", "inhibitory"),
+    ("Ast", "astrocyte"),
+    ("Oli", "oligodendrocyte"),
+    ("OPC", "opc"),
+    ("Mic", "microglia"),
+):
     dis = (pick.cogdx.values >= 2).astype(float)
     X, _ = simulate(len(pick), dis, 0.5, mean=4.0)
-    cnt = pd.DataFrame(np.round(2 ** X * 5).astype(int), index=pick.projid.values, columns=sym)
+    cnt = pd.DataFrame(np.round(2**X * 5).astype(int), index=pick.projid.values, columns=sym)
     cnt.index.name = "projid"
-    if name == "Mic":   # one class written genes x individuals
+    if name == "Mic":  # one class written genes x individuals
         cnt.T.to_csv(os.path.join(sn, f"pseudobulk_{name}.tsv.gz"), sep="\t", compression="gzip")
     else:
         cnt.to_csv(os.path.join(sn, f"pseudobulk_{name}.csv.gz"), compression="gzip")
     ncell = rng.integers(30, 120, len(pick))
     ann.append(pd.DataFrame({"projid": np.repeat(pick.projid.values, ncell), "cell_type": name}))
-cnt.to_csv(os.path.join(sn, "pseudobulk__Vascular_niche.csv.gz"), compression="gzip")   # pooled file, left out
+cnt.to_csv(os.path.join(sn, "pseudobulk__Vascular_niche.csv.gz"), compression="gzip")  # pooled file, left out
 pd.concat(ann).to_csv(os.path.join(root, "snrna", "cell_annotation.csv"), index=False)
 print("extension fixture written to", root)

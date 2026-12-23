@@ -4,6 +4,7 @@ Recon3D is read directly from its JSON export (no cobrapy or solver needed);
 reactions, GPR rules, genes, metabolites and subsystems are identical to the
 COBRA representation.
 """
+
 import json
 import re
 from collections import defaultdict
@@ -14,9 +15,43 @@ import numpy as np
 from .utils import LOG
 
 CURRENCY_BASE_IDS = [
-    "h2o", "h", "atp", "adp", "amp", "nad", "nadh", "nadp", "nadph", "co2", "o2", "pi",
-    "ppi", "coa", "nh4", "na1", "k", "cl", "fad", "fadh2", "gtp", "gdp", "utp", "udp",
-    "ctp", "cdp", "h2o2", "hco3", "so4", "fe2", "fe3", "ca2", "mg2", "zn2", "cu2", "i", "o2s",
+    "h2o",
+    "h",
+    "atp",
+    "adp",
+    "amp",
+    "nad",
+    "nadh",
+    "nadp",
+    "nadph",
+    "co2",
+    "o2",
+    "pi",
+    "ppi",
+    "coa",
+    "nh4",
+    "na1",
+    "k",
+    "cl",
+    "fad",
+    "fadh2",
+    "gtp",
+    "gdp",
+    "utp",
+    "udp",
+    "ctp",
+    "cdp",
+    "h2o2",
+    "hco3",
+    "so4",
+    "fe2",
+    "fe3",
+    "ca2",
+    "mg2",
+    "zn2",
+    "cu2",
+    "i",
+    "o2s",
 ]
 
 
@@ -34,13 +69,12 @@ class Recon:
         self.genes = data.get("genes", [])
         self.reactions = data.get("reactions", [])
         self.metabolites = data.get("metabolites", [])
-        LOG.info("Recon3D: %d genes, %d reactions, %d metabolites",
-                 len(self.genes), len(self.reactions), len(self.metabolites))
+        LOG.info("Recon3D: %d genes, %d reactions, %d metabolites", len(self.genes), len(self.reactions), len(self.metabolites))
 
         # ---- genes ---------------------------------------------------------
         self.gene_ids = [str(g.get("id", "")) for g in self.genes]
-        self.gene_symbol = {}            # recon gene id -> SYMBOL
-        self.symbol_first_id = {}        # SYMBOL -> first recon gene id
+        self.gene_symbol = {}  # recon gene id -> SYMBOL
+        self.symbol_first_id = {}  # SYMBOL -> first recon gene id
         self.symbol_all_ids = defaultdict(list)
         self.entrez_to_symbol = {}
         for g in self.genes:
@@ -217,7 +251,7 @@ AGGREGATORS = {
     "geomean": lambda a: np.exp(np.mean(np.log(np.clip(a, 1e-12, None)), axis=0)),
 }
 RULES = {
-    "minsum": ("min", "sum"),        # V0: AND=min, OR=sum
+    "minsum": ("min", "sum"),  # V0: AND=min, OR=sum
     "meanmax": ("mean", "max"),
     "geomeanmean": ("geomean", "mean"),
 }
@@ -248,6 +282,7 @@ def compute_ras(recon, n_samples, leaf_values, mode="original", rule="minsum"):
     out = np.zeros((n_samples, len(recon.rxn_ids)), dtype=float)
 
     if mode == "original":
+
         def ev(node):
             if node[0] == "g":
                 return leaf_values.get(node[1], zeros)

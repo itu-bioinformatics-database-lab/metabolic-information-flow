@@ -1,0 +1,10 @@
+{
+  "load_errors": {},
+  "n_genes": 1877,
+  "n_metabolites": 527,
+  "direct_pairs": {
+    "original": 4546,
+    "no_currency": 2951
+  },
+  "n_rewired": 60
+}

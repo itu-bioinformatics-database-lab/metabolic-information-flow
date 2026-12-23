@@ -7,6 +7,7 @@ because compute nodes may have no internet access).
   * RefMet standardized names for every metabolite column (cached JSON),
     so that the RefMet step runs offline on compute nodes.
 """
+
 import argparse
 import glob
 import json
@@ -30,6 +31,7 @@ def clear_metabolite_name(name):
     name = name.replace("'", "").replace('"', "").replace("_", " ")
     name = re.sub(r"(?i)(_pos|_neg|_id| - ion| ion)$", "", name)
     return " ".join(name.lower().split())
+
 
 HGNC_URLS = [
     "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt",
@@ -71,12 +73,14 @@ def metabolite_names(cfg):
             continue
         with open(p, encoding="utf-8", errors="replace") as f:
             import csv
+
             header = next(csv.reader(f))
         names.update(header[1:])
     for study in ("ROSMAP", "MayoRNASeq"):
         p = os.path.join(cfg["processed_root"], study, "metabolomics_processed.csv")
         if os.path.exists(p):
             import csv
+
             with open(p, encoding="utf-8", errors="replace") as f:
                 header = next(csv.reader(f))
             names.update(header[1:])
@@ -92,13 +96,12 @@ def refmet(cfg, dest):
     names = [n for n in metabolite_names(cfg) if n and n not in cache]
     print(f"  RefMet: {len(names)} names to query ({len(cache)} already cached)")
     for i in range(0, len(names), 400):
-        chunk = names[i:i + 400]
+        chunk = names[i : i + 400]
         data = ("metabolite_name=" + urllib.request.quote("\n".join(chunk))).encode()
         ok = False
         for attempt in range(3):
             try:
-                req = urllib.request.Request(REFMET_URL, data=data,
-                                             headers={"Content-Type": "application/x-www-form-urlencoded"})
+                req = urllib.request.Request(REFMET_URL, data=data, headers={"Content-Type": "application/x-www-form-urlencoded"})
                 with urllib.request.urlopen(req, timeout=120) as r:
                     lines = r.read().decode("utf-8", errors="replace").split("\n")
                 for line in lines[1:]:
@@ -129,8 +132,10 @@ def main():
     ok_h = os.path.exists(cfg["hgnc_path"]) and os.path.getsize(cfg["hgnc_path"]) > 1e6
     ok_u = os.path.exists(cfg["uniprot_idmapping_path"]) and os.path.getsize(cfg["uniprot_idmapping_path"]) > 1e6
     if a.check_only:
-        print(f"HGNC table present: {ok_h}; UniProt id-mapping present: {ok_u}; "
-              f"RefMet cache present: {os.path.exists(cfg['refmet_cache_path'])}")
+        print(
+            f"HGNC table present: {ok_h}; UniProt id-mapping present: {ok_u}; "
+            f"RefMet cache present: {os.path.exists(cfg['refmet_cache_path'])}"
+        )
         if not (ok_h and ok_u):
             print("Trying to download missing resources from the compute node...")
             download(HGNC_URLS, cfg["hgnc_path"], 1_000_000)
@@ -146,8 +151,10 @@ def main():
     except Exception as e:  # noqa: BLE001
         print(f"  RefMet step failed ({e}); continuing without RefMet names")
     if not (h and u):
-        print("WARNING: HGNC and/or UniProt tables could not be downloaded. Gene mapping for the "
-              "UniProt-indexed ROSMAP/Mayo files needs the UniProt table.")
+        print(
+            "WARNING: HGNC and/or UniProt tables could not be downloaded. Gene mapping for the "
+            "UniProt-indexed ROSMAP/Mayo files needs the UniProt table."
+        )
         return 1
     return 0
 

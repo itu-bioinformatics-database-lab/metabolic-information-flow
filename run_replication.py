@@ -8,6 +8,7 @@ fetch   : TCGA (GDC, open access), ESTIMATE gene sets (CRAN), and AMP-AD files
 analyze : Module A (variant V4) in every cohort, composition adjustment, mapping
           decomposition test, effect-size calibration, regime-level tests, figures
 """
+
 import argparse
 import json
 import multiprocessing as mp
@@ -27,23 +28,51 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from infoflow import replication as RP  # noqa: E402
 from infoflow import sources as S  # noqa: E402
-from infoflow.cohorts import (Cohort, _numeric, _read_indexed, clean_missing, load_all, merge_clinical,  # noqa: E402
-                              read_metadata, resolve_neuro_labels)
+from infoflow.cohorts import (
+    Cohort,
+    _numeric,
+    _read_indexed,
+    clean_missing,
+    load_all,
+    merge_clinical,  # noqa: E402
+    read_metadata,
+    resolve_neuro_labels,
+)
 from infoflow.mapping import GeneResolver, MetaboliteResolver, load_original_cache  # noqa: E402
 from infoflow.prepare import prepare_cohort  # noqa: E402
 from infoflow.recon import Recon  # noqa: E402
 from infoflow.utils import LOG, load_config, setup_logging, write_json  # noqa: E402
 
 STATE = {}
-DISPLAY = {"breast": "Breast", "ccRCC3": "ccRCC3", "ccRCC4": "ccRCC4", "coad": "COAD", "pdac": "PDAC",
-           "prostat": "Prostate", "AD1": "AD1", "AD2": "AD2", "MCI": "MCI"}
+DISPLAY = {
+    "breast": "Breast",
+    "ccRCC3": "ccRCC3",
+    "ccRCC4": "ccRCC4",
+    "coad": "COAD",
+    "pdac": "PDAC",
+    "prostat": "Prostate",
+    "AD1": "AD1",
+    "AD2": "AD2",
+    "MCI": "MCI",
+}
 DISC_BLOCK = {"AD1": "ROSMAP_paired", "MCI": "ROSMAP_paired", "AD2": "Mayo_paired"}
 
 
 def rep_defaults(cfg):
-    d = {"min_normals": 20, "max_tumors": 150, "min_group": 15, "seed": 20261210, "n_bootstrap": 2000,
-         "n_perm_sample_labels": 10000, "threads": 32, "ampad_roots": [], "synapse_token_file": "",
-         "tcga_projects": [], "ampad_fallback_roots": [], "ampad_harmonized_studies": ["MSBB"]}
+    d = {
+        "min_normals": 20,
+        "max_tumors": 150,
+        "min_group": 15,
+        "seed": 20261210,
+        "n_bootstrap": 2000,
+        "n_perm_sample_labels": 10000,
+        "threads": 32,
+        "ampad_roots": [],
+        "synapse_token_file": "",
+        "tcga_projects": [],
+        "ampad_fallback_roots": [],
+        "ampad_harmonized_studies": ["MSBB"],
+    }
     for k, v in d.items():
         cfg.setdefault(k, v)
     return cfg
@@ -95,9 +124,11 @@ def stage_fetch(cfg):
         for k, v in extra.items():
             if not found[k]:
                 found[k] = v
-    per_study = {"ROSMAP": ["rosmap_counts", "rosmap_clinical", "rosmap_biospecimen"],
-                 "Mayo": ["mayo_counts", "mayo_biospecimen", "mayo_individual"],
-                 "MSBB": ["msbb_counts", "msbb_individual", "msbb_biospecimen"]}
+    per_study = {
+        "ROSMAP": ["rosmap_counts", "rosmap_clinical", "rosmap_biospecimen"],
+        "Mayo": ["mayo_counts", "mayo_biospecimen", "mayo_individual"],
+        "MSBB": ["msbb_counts", "msbb_individual", "msbb_biospecimen"],
+    }
     needed = [r for st in cfg["ampad_harmonized_studies"] for r in per_study.get(st, [])]
     missing = [r for r in needed if not found[r]]
     if "mayo_individual" in missing and found["mayo_covariates"]:
@@ -123,8 +154,11 @@ def stage_fetch(cfg):
 # --------------------------------------------------------------------------- cohorts
 def ampad_cohorts(cfg, found, resolver, paired_ids):
     specs, info = [], []
-    studies = [("ROSMAP", "rosmap_counts", ["rosmap_biospecimen"]), ("Mayo", "mayo_counts", ["mayo_biospecimen"]),
-               ("MSBB", "msbb_counts", ["msbb_biospecimen"])]
+    studies = [
+        ("ROSMAP", "rosmap_counts", ["rosmap_biospecimen"]),
+        ("Mayo", "mayo_counts", ["mayo_biospecimen"]),
+        ("MSBB", "msbb_counts", ["msbb_biospecimen"]),
+    ]
     for study, ckey, bkeys in studies:
         if study not in cfg["ampad_harmonized_studies"]:
             continue
@@ -166,8 +200,15 @@ def ampad_cohorts(cfg, found, resolver, paired_ids):
                 for contrast in (("AD", "control"), ("MCI", "control")):
                     sub = g[g.dx.isin(contrast)]
                     nd, nc = int((sub.dx == contrast[0]).sum()), int((sub.dx == "control").sum())
-                    row = {"study": study, "tissue": tissue, "contrast": contrast[0], "n_disease": nd, "n_control": nc,
-                           "linked_fraction": round(frac, 3), "excluded_paired_specimens": n_excl}
+                    row = {
+                        "study": study,
+                        "tissue": tissue,
+                        "contrast": contrast[0],
+                        "n_disease": nd,
+                        "n_control": nc,
+                        "linked_fraction": round(frac, 3),
+                        "excluded_paired_specimens": n_excl,
+                    }
                     if nd < cfg["min_group"] or nc < cfg["min_group"]:
                         row["status"] = "too few samples"
                         info.append(row)
@@ -176,8 +217,22 @@ def ampad_cohorts(cfg, found, resolver, paired_ids):
                     healthy = (sub.dx == "control").values
                     T = X.loc[sub.index]
                     T.columns = [str(c) for c in T.columns]
-                    specs.append(({"key": key, "regime": "Neuro", "study": study, "tissue": tissue, "set": "replication",
-                                   "block": f"{study}_rep"}, T, Xsym.loc[sub.index], healthy, None))
+                    specs.append(
+                        (
+                            {
+                                "key": key,
+                                "regime": "Neuro",
+                                "study": study,
+                                "tissue": tissue,
+                                "set": "replication",
+                                "block": f"{study}_rep",
+                            },
+                            T,
+                            Xsym.loc[sub.index],
+                            healthy,
+                            None,
+                        )
+                    )
                     row["status"] = "used"
                     info.append(row)
             del X, counts
@@ -241,8 +296,14 @@ def processed_cohorts(cfg, cfg_orig, resolver, paired):
                         continue
                     Tk, _, _ = clean_missing(T.loc[keep], cfg_orig["max_missing_fraction"], "median")
                     key = f"{study}_{short}_{contrast}"
-                    spec = {"key": key, "regime": "Neuro", "study": study, "tissue": f"{tissue} ({short})",
-                            "set": set_ if layer == "transcriptomics" else "extension", "block": block}
+                    spec = {
+                        "key": key,
+                        "regime": "Neuro",
+                        "study": study,
+                        "tissue": f"{tissue} ({short})",
+                        "set": set_ if layer == "transcriptomics" else "extension",
+                        "block": block,
+                    }
                     specs.append((spec, Tk, RP.to_symbols(Tk, resolver), h, None))
                     row["status"] = "used"
                     info.append(row)
@@ -268,8 +329,23 @@ def tcga_cohorts(cfg):
             info.append(row)
             continue
         key = p.replace("TCGA-", "TCGA_")
-        specs.append(({"key": key, "regime": "Cancer", "study": "TCGA", "tissue": p, "set": "replication", "block": key,
-                       "case_ids": smp.case_id.values}, X, X, healthy, smp.case_id.values))
+        specs.append(
+            (
+                {
+                    "key": key,
+                    "regime": "Cancer",
+                    "study": "TCGA",
+                    "tissue": p,
+                    "set": "replication",
+                    "block": key,
+                    "case_ids": smp.case_id.values,
+                },
+                X,
+                X,
+                healthy,
+                smp.case_id.values,
+            )
+        )
         row["status"] = "used"
         info.append(row)
     return specs, info
@@ -288,8 +364,22 @@ def discovery_cohorts(cfg_orig, resolver):
             paired["Mayo"] |= {re.sub(r"\D", "", str(i)) for i in c.T.index}
             paired["MayoRNASeq_exact"] |= set(map(str, c.T.index))
         Xsym = RP.to_symbols(c.T, resolver)
-        specs.append(({"key": k, "regime": c.regime, "study": "atlas" if c.regime == "Cancer" else k, "tissue": DISPLAY[k],
-                       "set": "discovery", "block": DISC_BLOCK.get(k, k)}, c.T, Xsym, c.healthy, None))
+        specs.append(
+            (
+                {
+                    "key": k,
+                    "regime": c.regime,
+                    "study": "atlas" if c.regime == "Cancer" else k,
+                    "tissue": DISPLAY[k],
+                    "set": "discovery",
+                    "block": DISC_BLOCK.get(k, k),
+                },
+                c.T,
+                Xsym,
+                c.healthy,
+                None,
+            )
+        )
     return specs, paired, errors
 
 
@@ -334,8 +424,13 @@ def stage_analyze(cfg, inv):
     STATE["specs"] = d_specs + t_specs + p_specs + a_specs
     info = pd.DataFrame(t_info + p_info + a_info)
     info.to_csv(os.path.join(out, "01_cohorts", "replication_cohort_construction.csv"), index=False)
-    LOG.info("Cohorts: %d discovery, %d TCGA, %d processed_by_cohort, %d AMP-AD harmonized", len(d_specs), len(t_specs),
-             len(p_specs), len(a_specs))
+    LOG.info(
+        "Cohorts: %d discovery, %d TCGA, %d processed_by_cohort, %d AMP-AD harmonized",
+        len(d_specs),
+        len(t_specs),
+        len(p_specs),
+        len(a_specs),
+    )
     n = len(STATE["specs"])
     ctx = mp.get_context("fork")
     with ctx.Pool(min(cfg["threads"], n)) as pool:
@@ -347,17 +442,16 @@ def stage_analyze(cfg, inv):
     summ = pd.DataFrame([r["summary"] for r in good])
     summ.to_csv(os.path.join(out, "02_cohorts", "cohort_summary.csv"), index=False)
     for name in ("pathways", "mapping", "composition", "composition_scores"):
-        parts = [r[name].assign(Cohort=r["summary"]["key"]) if "Cohort" not in r[name] else r[name]
-                 for r in good if name in r]
+        parts = [r[name].assign(Cohort=r["summary"]["key"]) if "Cohort" not in r[name] else r[name] for r in good if name in r]
         if parts:
-            pd.concat(parts, ignore_index=True).to_csv(os.path.join(out, "02_cohorts", f"{name}.csv.gz"), index=False,
-                                                       compression="gzip")
+            pd.concat(parts, ignore_index=True).to_csv(os.path.join(out, "02_cohorts", f"{name}.csv.gz"), index=False, compression="gzip")
     tests = RP.regime_tests(summ, cfg["n_bootstrap"], cfg["seed"])
     tests["calibration"] = RP.calibration(summ, cfg["n_bootstrap"], cfg["seed"])
     mp_all = pd.concat([r["mapping"] for r in good], ignore_index=True)
     ok = mp_all.replace([np.inf, -np.inf], np.nan).dropna(subset=["dCI_observed", "dCI_predicted"])
     ok = ok[ok.dCI_predicted != 0]
     from scipy.stats import spearmanr
+
     tests["mapping_pooled_rho"] = float(spearmanr(ok.dCI_observed, ok.dCI_predicted).correlation)
     tests["mapping_pooled_sign_agreement"] = float(np.mean(np.sign(ok.dCI_observed) == np.sign(ok.dCI_predicted)))
     tests["mapping_n_pairs"] = int(len(ok))
@@ -370,17 +464,25 @@ def stage_analyze(cfg, inv):
                 "n_unadjusted_positive": int((g.comp_median_effect_unadjusted > 0).sum()),
                 "median_ratio_adjusted_to_unadjusted": float(np.nanmedian(g.comp_median_effect_adjusted / g.comp_median_effect_unadjusted)),
                 "median_sign_kept_sig": float(np.nanmedian(g.comp_sign_kept_sig)),
-                "median_rho_CI_axis": float(np.nanmedian(g.comp_median_rho_CI_axis))}
+                "median_rho_CI_axis": float(np.nanmedian(g.comp_median_rho_CI_axis)),
+            }
             if "median_dCI_high_purity" in g:
                 h = g.dropna(subset=["median_dCI_high_purity", "median_dCI_low_purity"])
-                tests[f"composition_{reg}"].update({
-                    "n_strata": len(h), "n_high_purity_positive": int((h.median_dCI_high_purity > 0).sum()),
-                    "n_high_ge_low": int((h.median_dCI_high_purity >= h.median_dCI_low_purity).sum())})
+                tests[f"composition_{reg}"].update(
+                    {
+                        "n_strata": len(h),
+                        "n_high_purity_positive": int((h.median_dCI_high_purity > 0).sum()),
+                        "n_high_ge_low": int((h.median_dCI_high_purity >= h.median_dCI_low_purity).sum()),
+                    }
+                )
     if "paired_n" in summ:
         pr = summ.dropna(subset=["paired_n"])
-        tests["paired_tcga"] = {"n_projects": len(pr), "n_patients": int(pr.paired_n.sum()),
-                                "n_projects_majority_positive": int((pr.paired_frac_patients_positive > 0.5).sum()),
-                                "n_projects_sign_p_lt_0.05_positive": int(((pr.paired_p_sign < 0.05) & (pr.paired_frac_patients_positive > 0.5)).sum())}
+        tests["paired_tcga"] = {
+            "n_projects": len(pr),
+            "n_patients": int(pr.paired_n.sum()),
+            "n_projects_majority_positive": int((pr.paired_frac_patients_positive > 0.5).sum()),
+            "n_projects_sign_p_lt_0.05_positive": int(((pr.paired_p_sign < 0.05) & (pr.paired_frac_patients_positive > 0.5)).sum()),
+        }
     write_json(tests, os.path.join(out, "03_tests", "regime_tests.json"))
     write_json({"cohort_errors": errs, "discovery_load_errors": derr}, os.path.join(out, "00_run", "errors.json"))
     figures(summ, os.path.join(out, "04_figures"))
@@ -391,8 +493,10 @@ def stage_analyze(cfg, inv):
 # --------------------------------------------------------------------------- outputs
 def figures(summ, d):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     os.makedirs(d, exist_ok=True)
     col = {"Cancer": "#B2182B", "Neuro": "#2166AC"}
     s = summ.sort_values(["regime", "set", "median_dCI"]).reset_index(drop=True)
@@ -449,10 +553,32 @@ def report(summ, tests, info, out):
     L.append("## Cohort construction\n")
     L.append(md_table(info))
     L.append("\n## Per-cohort Module A (variant V4)\n")
-    cols = [c for c in ["key", "set", "regime", "n_disease", "n_control", "n_sig_bh", "median_dCI", "median_dCI_ci_lo",
-                        "median_dCI_ci_hi", "p_wilcoxon_dCI", "separation_index", "comp_median_effect_unadjusted",
-                        "comp_median_effect_adjusted", "comp_sign_kept_sig", "median_dCI_high_purity", "median_dCI_low_purity",
-                        "mapping_rho", "paired_n", "paired_frac_patients_positive", "paired_p_sign"] if c in summ]
+    cols = [
+        c
+        for c in [
+            "key",
+            "set",
+            "regime",
+            "n_disease",
+            "n_control",
+            "n_sig_bh",
+            "median_dCI",
+            "median_dCI_ci_lo",
+            "median_dCI_ci_hi",
+            "p_wilcoxon_dCI",
+            "separation_index",
+            "comp_median_effect_unadjusted",
+            "comp_median_effect_adjusted",
+            "comp_sign_kept_sig",
+            "median_dCI_high_purity",
+            "median_dCI_low_purity",
+            "mapping_rho",
+            "paired_n",
+            "paired_frac_patients_positive",
+            "paired_p_sign",
+        ]
+        if c in summ
+    ]
     L.append(md_table(summ[cols].round(4)))
     L.append("\n## Tests\n")
     L.append("```\n" + json.dumps(tests, indent=1, default=str) + "\n```")

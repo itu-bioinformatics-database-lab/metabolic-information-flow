@@ -7,6 +7,7 @@
 * ESTIMATE stromal and immune gene sets (Yoshihara et al., 2013), read from
   the CRAN package tidyestimate.
 """
+
 import glob
 import gzip
 import io
@@ -29,6 +30,7 @@ SAMPLE_TYPES = {"Primary Tumor": False, "Solid Tissue Normal": True}
 # --------------------------------------------------------------------------- http
 def _session():
     import requests
+
     s = requests.Session()
     s.headers.update({"User-Agent": "infoflow/1.0"})
     return s
@@ -49,10 +51,12 @@ def _post_json(sess, url, payload, timeout=300, tries=5):
 
 # --------------------------------------------------------------------------- TCGA
 def _filters(project=None, sample_types=None):
-    f = [{"op": "in", "content": {"field": "data_type", "value": ["Gene Expression Quantification"]}},
-         {"op": "in", "content": {"field": "analysis.workflow_type", "value": ["STAR - Counts"]}},
-         {"op": "in", "content": {"field": "access", "value": ["open"]}},
-         {"op": "in", "content": {"field": "cases.project.program.name", "value": ["TCGA"]}}]
+    f = [
+        {"op": "in", "content": {"field": "data_type", "value": ["Gene Expression Quantification"]}},
+        {"op": "in", "content": {"field": "analysis.workflow_type", "value": ["STAR - Counts"]}},
+        {"op": "in", "content": {"field": "access", "value": ["open"]}},
+        {"op": "in", "content": {"field": "cases.project.program.name", "value": ["TCGA"]}},
+    ]
     if project:
         f.append({"op": "in", "content": {"field": "cases.project.project_id", "value": [project]}})
     if sample_types:
@@ -62,8 +66,7 @@ def _filters(project=None, sample_types=None):
 
 def tcga_projects_with_normals(sess, min_normals):
     """Projects with at least `min_normals` solid-tissue-normal STAR count files."""
-    payload = {"filters": _filters(sample_types=["Solid Tissue Normal"]), "facets": "cases.project.project_id",
-               "size": 0, "format": "JSON"}
+    payload = {"filters": _filters(sample_types=["Solid Tissue Normal"]), "facets": "cases.project.project_id", "size": 0, "format": "JSON"}
     r = _post_json(sess, f"{GDC}/files", payload)
     buckets = r.json()["data"]["aggregations"]["cases.project.project_id"]["buckets"]
     counts = {b["key"]: int(b["doc_count"]) for b in buckets}
@@ -72,10 +75,15 @@ def tcga_projects_with_normals(sess, min_normals):
 
 def tcga_manifest(sess, project, sample_types=None):
     sample_types = list(sample_types or SAMPLE_TYPES)
-    fields = ["file_id", "file_name", "cases.submitter_id", "cases.samples.sample_type",
-              "cases.samples.submitter_id", "cases.samples.portions.analytes.aliquots.submitter_id"]
-    payload = {"filters": _filters(project, sample_types), "fields": ",".join(fields), "size": 20000,
-               "format": "JSON"}
+    fields = [
+        "file_id",
+        "file_name",
+        "cases.submitter_id",
+        "cases.samples.sample_type",
+        "cases.samples.submitter_id",
+        "cases.samples.portions.analytes.aliquots.submitter_id",
+    ]
+    payload = {"filters": _filters(project, sample_types), "fields": ",".join(fields), "size": 20000, "format": "JSON"}
     hits = _post_json(sess, f"{GDC}/files", payload).json()["data"]["hits"]
     rows = []
     for h in hits:
@@ -87,8 +95,16 @@ def tcga_manifest(sess, project, sample_types=None):
                 break
         if st is None:
             continue
-        rows.append({"file_id": h["file_id"], "file_name": h["file_name"], "case_id": case.get("submitter_id"),
-                     "sample_id": sid, "sample_type": st, "healthy": SAMPLE_TYPES[st]})
+        rows.append(
+            {
+                "file_id": h["file_id"],
+                "file_name": h["file_name"],
+                "case_id": case.get("submitter_id"),
+                "sample_id": sid,
+                "sample_type": st,
+                "healthy": SAMPLE_TYPES[st],
+            }
+        )
     m = pd.DataFrame(rows)
     # one file per sample (re-sequenced aliquots: keep the first in sorted order)
     return m.sort_values(["sample_id", "file_name"]).drop_duplicates("sample_id").reset_index(drop=True)
@@ -147,7 +163,7 @@ def fetch_tcga_project(sess, project, outdir, max_tumors, seed, batch=40, tumors
         cpath = os.path.join(chunk_dir, f"chunk_{b // batch:04d}.pkl")
         if os.path.exists(cpath):
             continue
-        part = ids[b:b + batch]
+        part = ids[b : b + batch]
         cols, last = None, None
         for attempt in range(4):
             try:
@@ -187,8 +203,7 @@ def fetch_tcga_project(sess, project, outdir, max_tumors, seed, batch=40, tumors
 
 def tcga_projects_all(sess):
     """Every TCGA project with open STAR count files (primary tumours)."""
-    payload = {"filters": _filters(sample_types=["Primary Tumor"]), "facets": "cases.project.project_id",
-               "size": 0, "format": "JSON"}
+    payload = {"filters": _filters(sample_types=["Primary Tumor"]), "facets": "cases.project.project_id", "size": 0, "format": "JSON"}
     r = _post_json(sess, f"{GDC}/files", payload)
     buckets = r.json()["data"]["aggregations"]["cases.project.project_id"]["buckets"]
     return {b["key"]: int(b["doc_count"]) for b in sorted(buckets, key=lambda b: b["key"])}
@@ -213,9 +228,13 @@ def fetch_tcga_cdr(sess, dest_csv):
         return pd.read_csv(dest_csv)
     need = {"bcr_patient_barcode", "OS", "OS.time"}
     ids = [CDR_FILE_ID]
-    try:   # also look the file up by name, in case its id has changed
-        payload = {"filters": {"op": "in", "content": {"field": "file_name", "value": ["TCGA-CDR-SupplementalTableS1.xlsx"]}},
-                   "fields": "file_id,file_name", "size": 10, "format": "JSON"}
+    try:  # also look the file up by name, in case its id has changed
+        payload = {
+            "filters": {"op": "in", "content": {"field": "file_name", "value": ["TCGA-CDR-SupplementalTableS1.xlsx"]}},
+            "fields": "file_id,file_name",
+            "size": 10,
+            "format": "JSON",
+        }
         ids += [h["file_id"] for h in _post_json(sess, f"{GDC}/files", payload).json()["data"]["hits"] if h["file_id"] not in ids]
     except Exception as e:  # noqa: BLE001
         LOG.warning("GDC file search for TCGA-CDR failed: %s", e)
@@ -236,9 +255,25 @@ def fetch_tcga_cdr(sess, dest_csv):
         if x is None:
             LOG.warning("TCGA-CDR not available; overall survival will be taken from the GDC case records")
             return None
-        keep = [c for c in ["bcr_patient_barcode", "type", "age_at_initial_pathologic_diagnosis", "gender",
-                            "ajcc_pathologic_tumor_stage", "clinical_stage", "histological_grade", "OS", "OS.time",
-                            "DSS", "DSS.time", "PFI", "PFI.time"] if c in x.columns]
+        keep = [
+            c
+            for c in [
+                "bcr_patient_barcode",
+                "type",
+                "age_at_initial_pathologic_diagnosis",
+                "gender",
+                "ajcc_pathologic_tumor_stage",
+                "clinical_stage",
+                "histological_grade",
+                "OS",
+                "OS.time",
+                "DSS",
+                "DSS.time",
+                "PFI",
+                "PFI.time",
+            ]
+            if c in x.columns
+        ]
         x = x[keep]
         x.to_csv(dest_csv, index=False)
         LOG.info("TCGA-CDR: %d patients", len(x))
@@ -252,13 +287,25 @@ def fetch_tcga_clinical_api(sess, projects, dest_csv):
     """Overall survival, age and stage from the GDC case records."""
     if os.path.exists(dest_csv):
         return pd.read_csv(dest_csv)
-    fields = ["submitter_id", "project.project_id", "demographic.vital_status", "demographic.days_to_death",
-              "demographic.gender", "diagnoses.age_at_diagnosis", "diagnoses.days_to_last_follow_up",
-              "diagnoses.ajcc_pathologic_stage", "follow_ups.days_to_follow_up"]
+    fields = [
+        "submitter_id",
+        "project.project_id",
+        "demographic.vital_status",
+        "demographic.days_to_death",
+        "demographic.gender",
+        "diagnoses.age_at_diagnosis",
+        "diagnoses.days_to_last_follow_up",
+        "diagnoses.ajcc_pathologic_stage",
+        "follow_ups.days_to_follow_up",
+    ]
     rows = []
     for p in projects:
-        payload = {"filters": {"op": "in", "content": {"field": "project.project_id", "value": [p]}},
-                   "fields": ",".join(fields), "size": 20000, "format": "JSON"}
+        payload = {
+            "filters": {"op": "in", "content": {"field": "project.project_id", "value": [p]}},
+            "fields": ",".join(fields),
+            "size": 20000,
+            "format": "JSON",
+        }
         try:
             hits = _post_json(sess, f"{GDC}/cases", payload).json()["data"]["hits"]
         except Exception as e:  # noqa: BLE001
@@ -273,10 +320,17 @@ def fetch_tcga_clinical_api(sess, projects, dest_csv):
             t = dem.get("days_to_death") if dead else (max(fu) if fu else None)
             age = next((d.get("age_at_diagnosis") for d in dx if d.get("age_at_diagnosis") is not None), None)
             stage = next((d.get("ajcc_pathologic_stage") for d in dx if d.get("ajcc_pathologic_stage")), None)
-            rows.append({"bcr_patient_barcode": h.get("submitter_id"), "type": p.replace("TCGA-", ""),
-                         "age_at_initial_pathologic_diagnosis": age / 365.25 if age else None,
-                         "gender": dem.get("gender"), "ajcc_pathologic_tumor_stage": stage,
-                         "OS": int(dead) if dem.get("vital_status") else None, "OS.time": t})
+            rows.append(
+                {
+                    "bcr_patient_barcode": h.get("submitter_id"),
+                    "type": p.replace("TCGA-", ""),
+                    "age_at_initial_pathologic_diagnosis": age / 365.25 if age else None,
+                    "gender": dem.get("gender"),
+                    "ajcc_pathologic_tumor_stage": stage,
+                    "OS": int(dead) if dem.get("vital_status") else None,
+                    "OS.time": t,
+                }
+            )
     x = pd.DataFrame(rows)
     x.to_csv(dest_csv, index=False)
     LOG.info("GDC case records: %d patients", len(x))
@@ -297,6 +351,7 @@ def _sets_from_rda(path):
     """Find the stromal and immune signatures in any object of an .rda file:
     data-frame columns (tidyestimate) or rows (ESTIMATE's SI_geneset)."""
     import pyreadr
+
     out = {}
     for name, obj in pyreadr.read_r(path).items():
         if not isinstance(obj, pd.DataFrame) or obj.empty:
@@ -337,14 +392,17 @@ def fetch_estimate_gene_sets(dest_json):
         LOG.warning("CRAN index not reachable: %s", e)
     try:
         arch = sess.get(f"{CRAN}/Archive/tidyestimate/", timeout=120).text
-        urls += [f"{CRAN}/Archive/tidyestimate/{v}"
-                 for v in sorted(set(re.findall(r"tidyestimate_[0-9.\-]+\.tar\.gz", arch)), reverse=True)]
+        urls += [
+            f"{CRAN}/Archive/tidyestimate/{v}" for v in sorted(set(re.findall(r"tidyestimate_[0-9.\-]+\.tar\.gz", arch)), reverse=True)
+        ]
     except Exception:  # noqa: BLE001
         pass
     try:
         rf = sess.get("https://download.r-forge.r-project.org/src/contrib/", timeout=120).text
-        urls += ["https://download.r-forge.r-project.org/src/contrib/" + v
-                 for v in sorted(set(re.findall(r"estimate_[0-9.\-]+\.tar\.gz", rf)), reverse=True)]
+        urls += [
+            "https://download.r-forge.r-project.org/src/contrib/" + v
+            for v in sorted(set(re.findall(r"estimate_[0-9.\-]+\.tar\.gz", rf)), reverse=True)
+        ]
     except Exception:  # noqa: BLE001
         urls.append("https://download.r-forge.r-project.org/src/contrib/estimate_1.0.13.tar.gz")
     work = dest_json + ".d"
@@ -367,8 +425,7 @@ def fetch_estimate_gene_sets(dest_json):
                 sets["source"] = u
                 json.dump(sets, open(dest_json, "w"), indent=1)
                 shutil.rmtree(work, ignore_errors=True)
-                LOG.info("ESTIMATE gene sets: %d stromal, %d immune genes (%s)", len(sets["stromal"]),
-                         len(sets["immune"]), u)
+                LOG.info("ESTIMATE gene sets: %d stromal, %d immune genes (%s)", len(sets["stromal"]), len(sets["immune"]), u)
                 return sets
             LOG.warning("no stromal/immune signatures found in %s", u)
         except Exception as e:  # noqa: BLE001
@@ -389,10 +446,29 @@ ROLE_PATTERNS = {
     "msbb_individual": r"msbb.*(individual|clinical)[^/]*\.csv$",
     "msbb_biospecimen": r"msbb.*biospecimen[^/]*\.csv$",
 }
-ROLE_EXCLUDE = re.compile(r"mirna|ercc|transcript|isoform|tpm|fpkm|meth|proteom|single|snrna|scrna|h5|wgs|"
-                          r"swap|star_log|metrics|metabol|\.part$|unmapped", re.I)
-PRUNE = {"miniforge3", "env", "envs", ".conda", ".cache", "pkgs", "snrnaseq", "results", "logs", "scratch",
-         "node_modules", ".git", "fastq", "bam", "buffer", "__pycache__", "tcga"}
+ROLE_EXCLUDE = re.compile(
+    r"mirna|ercc|transcript|isoform|tpm|fpkm|meth|proteom|single|snrna|scrna|h5|wgs|" r"swap|star_log|metrics|metabol|\.part$|unmapped",
+    re.I,
+)
+PRUNE = {
+    "miniforge3",
+    "env",
+    "envs",
+    ".conda",
+    ".cache",
+    "pkgs",
+    "snrnaseq",
+    "results",
+    "logs",
+    "scratch",
+    "node_modules",
+    ".git",
+    "fastq",
+    "bam",
+    "buffer",
+    "__pycache__",
+    "tcga",
+}
 
 
 def locate_ampad(roots, max_depth=7):
@@ -423,6 +499,7 @@ def synapse_fetch(missing_roles, dest, token, max_minutes=30):
     study metadata folders on Synapse and download those that match."""
     import synapseclient
     import synapseutils
+
     syn = synapseclient.Synapse(silent=True)
     syn.login(authToken=token, silent=True)
     roots = {"counts": ["syn21241740"], "meta": ["syn3219045", "syn5550404", "syn3159438"]}
@@ -515,9 +592,18 @@ def _col(df, *cands):
 
 def _norm_tissue(t):
     t = str(t).strip().lower()
-    table = [("dorsolateral prefrontal", "DLPFC"), ("posterior cingulate", "PCC"), ("anterior cingulate", "ACC"),
-             ("caudate", "HCN"), ("temporal cortex", "TCX"), ("cerebellum", "CBE"), ("frontal pole", "FP"),
-             ("superior temporal", "STG"), ("parahippocampal", "PHG"), ("inferior frontal", "IFG")]
+    table = [
+        ("dorsolateral prefrontal", "DLPFC"),
+        ("posterior cingulate", "PCC"),
+        ("anterior cingulate", "ACC"),
+        ("caudate", "HCN"),
+        ("temporal cortex", "TCX"),
+        ("cerebellum", "CBE"),
+        ("frontal pole", "FP"),
+        ("superior temporal", "STG"),
+        ("parahippocampal", "PHG"),
+        ("inferior frontal", "IFG"),
+    ]
     for k, v in table:
         if k in t:
             return v
@@ -531,8 +617,15 @@ def specimen_table(biospecimen_paths):
         sc, ic, tc = _col(b, "specimenID"), _col(b, "individualID"), _col(b, "tissue")
         if sc and ic:
             t = b[tc] if tc else "unknown"
-            rows.append(pd.DataFrame({"specimenID": b[sc].astype(str), "individualID": b[ic].astype(str),
-                                      "tissue": pd.Series(t, index=b.index).map(_norm_tissue)}))
+            rows.append(
+                pd.DataFrame(
+                    {
+                        "specimenID": b[sc].astype(str),
+                        "individualID": b[ic].astype(str),
+                        "tissue": pd.Series(t, index=b.index).map(_norm_tissue),
+                    }
+                )
+            )
     if not rows:
         return pd.DataFrame(columns=["specimenID", "individualID", "tissue"])
     return pd.concat(rows).drop_duplicates("specimenID").set_index("specimenID")
@@ -571,6 +664,7 @@ def diagnosis_mayo(ind_paths, cov_paths):
         if s in ("control", "ctrl", "normal"):
             return "control"
         return None
+
     for p in ind_paths:
         c = _read_any(p)
         ic, dc = _col(c, "individualID"), _col(c, "diagnosis", "Diagnosis")

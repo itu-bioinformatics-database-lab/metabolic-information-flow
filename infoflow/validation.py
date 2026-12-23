@@ -1,5 +1,6 @@
 """Validation of the inferred reactionome against measured metabolites and
 comparison with mean-based pathway analyses (mean RAS, pathway expression)."""
+
 import numpy as np
 import pandas as pd
 from scipy.stats import rankdata, spearmanr, ttest_ind
@@ -52,14 +53,25 @@ def concordance(prep, ras, label, n_null, seed, samples="all"):
             NETS = np.empty((R.shape[0], n_null))
             for b in range(n_null):
                 pick = rng.choice(pool, len(prod) + len(cons), replace=False)
-                NETS[:, b] = R[:, pick[:len(prod)]].sum(1) - R[:, pick[len(prod):]].sum(1)
+                NETS[:, b] = R[:, pick[: len(prod)]].sum(1) - R[:, pick[len(prod) :]].sum(1)
             ok = NETS.std(0) > 0
             nulls = _spearman_vec(y, NETS[:, ok]) if ok.any() else np.array([])
         emp = float((np.sum(np.abs(nulls) >= abs(rho)) + 1) / (len(nulls) + 1)) if len(nulls) else np.nan
-        rows.append({"Cohort": prep.key, "Regime": prep.regime, "ras": label, "samples": samples,
-                     "Metabolite": m, "n_producing": len(prod), "n_consuming": len(cons),
-                     "rho": rho, "p_spearman": p, "null_abs_rho_median": float(np.median(np.abs(nulls))) if len(nulls) else np.nan,
-                     "p_empirical": emp})
+        rows.append(
+            {
+                "Cohort": prep.key,
+                "Regime": prep.regime,
+                "ras": label,
+                "samples": samples,
+                "Metabolite": m,
+                "n_producing": len(prod),
+                "n_consuming": len(cons),
+                "rho": rho,
+                "p_spearman": p,
+                "null_abs_rho_median": float(np.median(np.abs(nulls))) if len(nulls) else np.nan,
+                "p_empirical": emp,
+            }
+        )
         if len(nulls):
             null_rows.append(np.abs(nulls))
     df = pd.DataFrame(rows)
@@ -74,13 +86,21 @@ def concordance_summary(df, null_abs_by_key):
     rows = []
     for (c, lab, s), d in df.groupby(["Cohort", "ras", "samples"]):
         na = null_abs_by_key.get((c, lab, s), np.array([]))
-        rows.append({"Cohort": c, "Regime": d["Regime"].iloc[0], "ras": lab, "samples": s,
-                     "n_metabolites": len(d), "median_abs_rho": float(np.nanmedian(np.abs(d["rho"]))),
-                     "null_median_abs_rho": float(np.nanmedian(na)) if len(na) else np.nan,
-                     "frac_q_spearman_lt_0.05": float((d["q_spearman"] < 0.05).mean()),
-                     "frac_p_empirical_lt_0.05": float((d["p_empirical"] < 0.05).mean()),
-                     "frac_q_empirical_lt_0.05": float((d["q_empirical"] < 0.05).mean()),
-                     "frac_positive_rho": float((d["rho"] > 0).mean())})
+        rows.append(
+            {
+                "Cohort": c,
+                "Regime": d["Regime"].iloc[0],
+                "ras": lab,
+                "samples": s,
+                "n_metabolites": len(d),
+                "median_abs_rho": float(np.nanmedian(np.abs(d["rho"]))),
+                "null_median_abs_rho": float(np.nanmedian(na)) if len(na) else np.nan,
+                "frac_q_spearman_lt_0.05": float((d["q_spearman"] < 0.05).mean()),
+                "frac_p_empirical_lt_0.05": float((d["p_empirical"] < 0.05).mean()),
+                "frac_q_empirical_lt_0.05": float((d["q_empirical"] < 0.05).mean()),
+                "frac_positive_rho": float((d["rho"] > 0).mean()),
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -102,8 +122,17 @@ def pathway_level_concordance(prep, ras, label):
             continue
         dr = Rz[sick][:, idx].mean() - Rz[~sick][:, idx].mean()
         dm = Mz[mets].values[sick].mean() - Mz[mets].values[~sick].mean()
-        rows.append({"Cohort": prep.key, "ras": label, "Pathway": pw, "dRAS_z": dr, "dMet_z": dm,
-                     "n_reactions": len(idx), "n_metabolites": len(mets)})
+        rows.append(
+            {
+                "Cohort": prep.key,
+                "ras": label,
+                "Pathway": pw,
+                "dRAS_z": dr,
+                "dMet_z": dm,
+                "n_reactions": len(idx),
+                "n_metabolites": len(mets),
+            }
+        )
     df = pd.DataFrame(rows)
     if len(df) >= 5:
         r = spearmanr(df["dRAS_z"], df["dMet_z"])
@@ -149,8 +178,19 @@ def method_comparison(prep, v0_table, ras, alpha):
         b = sets[f"meanRAS_{lvl}"]
         c = sets[f"pathwayExpr_{lvl}"]
         jac = lambda x, y: len(x & y) / len(x | y) if (x | y) else np.nan
-        out.append({"Cohort": prep.key, "Regime": prep.regime, "level": lvl, "n_tested": len(m),
-                    "n_dCRdCI": len(a), "n_meanRAS": len(b), "n_pathwayExpr": len(c),
-                    "jaccard_vs_meanRAS": jac(a, b), "jaccard_vs_pathwayExpr": jac(a, c),
-                    "unique_to_dCRdCI": len(a - b - c), "unique_pathways": "; ".join(sorted(a - b - c))})
+        out.append(
+            {
+                "Cohort": prep.key,
+                "Regime": prep.regime,
+                "level": lvl,
+                "n_tested": len(m),
+                "n_dCRdCI": len(a),
+                "n_meanRAS": len(b),
+                "n_pathwayExpr": len(c),
+                "jaccard_vs_meanRAS": jac(a, b),
+                "jaccard_vs_pathwayExpr": jac(a, c),
+                "unique_to_dCRdCI": len(a - b - c),
+                "unique_pathways": "; ".join(sorted(a - b - c)),
+            }
+        )
     return pd.DataFrame(out), m

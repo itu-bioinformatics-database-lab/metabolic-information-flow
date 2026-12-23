@@ -6,4 +6,5 @@ and the null models, robustness variants and validation analyses used in
 Kara & Cakmak, "Topological Signatures of Biological Information Flow in
 Diseases".
 """
-__version__ = "1.0.0"
+
+__version__ = "2.0.0"

@@ -1,0 +1,11 @@
+quantity,Recon3D,Human-GEM
+n_genes,695,1077
+median_t,0.278731,0.217731
+median_t_pseudo,0.110576,0.113044
+p_pseudo,0.00995025,0.0298507
+n_selective,134,214
+median_t_selective,0.610107,0.352728
+p_pseudo_selective,0.0199005,0.129353
+frac_t_above_2,0.143885,0.122563
+frac_pseudo_t_above_2,0.0761223,0.077507
+n_fdr,40,37

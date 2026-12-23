@@ -1,5 +1,6 @@
 """Replication of Module A in transcriptome-only cohorts, composition control,
 an empirical test of the mapping decomposition, and effect-size calibration."""
+
 import itertools
 
 import numpy as np
@@ -16,6 +17,7 @@ VARIANT = "V4_no_metabolite_requirement"
 def _any_symbol(resolver, raw):
     """Approved HGNC symbol for any gene identifier (all genes, not only Recon3D)."""
     from .mapping import UNIPROT_RE, clean_gene_token
+
     t = clean_gene_token(raw)
     if not t:
         return None
@@ -103,14 +105,21 @@ def analyze_cohort(spec, prep, Xsym_all, sets, cfg, seed):
     dci = df["dCI"].values
     lo, hi = boot_median_ci(dci, cfg["n_bootstrap"], rng)
     nz = dci[np.isfinite(dci) & (dci != 0)]
-    s = {**{k: spec[k] for k in ("key", "regime", "study", "tissue", "set", "block")},
-         "n_disease": int((~healthy).sum()), "n_control": int(healthy.sum()),
-         "mapped_genes": int(prep.Tsym.shape[1]), "n_pathways": len(df), "n_sig_bh": int(df["sig"].sum()),
-         "median_dCI": float(np.nanmedian(dci)), "median_dCI_ci_lo": lo, "median_dCI_ci_hi": hi,
-         "frac_dCI_positive": float(np.mean(nz > 0)) if len(nz) else np.nan,
-         "p_wilcoxon_dCI": float(wilcoxon(nz).pvalue) if len(nz) >= 10 else np.nan,
-         "median_dCR": float(np.nanmedian(df["dCR"].values)),
-         "separation_index": separation_index(prep.Tsym, healthy)}
+    s = {
+        **{k: spec[k] for k in ("key", "regime", "study", "tissue", "set", "block")},
+        "n_disease": int((~healthy).sum()),
+        "n_control": int(healthy.sum()),
+        "mapped_genes": int(prep.Tsym.shape[1]),
+        "n_pathways": len(df),
+        "n_sig_bh": int(df["sig"].sum()),
+        "median_dCI": float(np.nanmedian(dci)),
+        "median_dCI_ci_lo": lo,
+        "median_dCI_ci_hi": hi,
+        "frac_dCI_positive": float(np.mean(nz > 0)) if len(nz) else np.nan,
+        "p_wilcoxon_dCI": float(wilcoxon(nz).pvalue) if len(nz) >= 10 else np.nan,
+        "median_dCR": float(np.nanmedian(df["dCR"].values)),
+        "separation_index": separation_index(prep.Tsym, healthy),
+    }
     sig = df["sig"].values
     s["median_dCI_sig"] = float(np.nanmedian(dci[sig])) if sig.any() else np.nan
     out = {"summary": s, "pathways": df}
@@ -153,8 +162,9 @@ def analyze_cohort(spec, prep, Xsym_all, sets, cfg, seed):
             s["comp_frac_sig_adjusted_p05"] = float(np.mean(adj["p_adjusted"].values[okk] < 0.05)) if okk.any() else np.nan
             s["comp_sign_kept_sig"] = float(np.mean(np.sign(u[okk & sig]) == np.sign(a[okk & sig]))) if (okk & sig).any() else np.nan
             s["comp_median_rho_CI_axis"] = float(np.nanmedian(adj[f"rho_CI_{axis}_in_disease"]))
-            s[f"{axis}_dis_minus_ctrl_sd"] = float((comp.loc[~healthy, axis].mean() - comp.loc[healthy, axis].mean())
-                                                   / (comp[axis].std() or np.nan))
+            s[f"{axis}_dis_minus_ctrl_sd"] = float(
+                (comp.loc[~healthy, axis].mean() - comp.loc[healthy, axis].mean()) / (comp[axis].std() or np.nan)
+            )
             if st is not None:
                 s["median_dCI_high_purity"] = float(np.nanmedian(st["dCI_high_purity"]))
                 s["median_dCI_low_purity"] = float(np.nanmedian(st["dCI_low_purity"]))
@@ -173,10 +183,15 @@ def analyze_cohort(spec, prep, Xsym_all, sets, cfg, seed):
             per_patient = np.nanmedian(D, axis=1)
             per_pathway = np.nanmean(D, axis=0)
             npos = int(np.sum(per_patient > 0))
-            s.update({"paired_n": len(both), "paired_median_patient_dCI": float(np.median(per_patient)),
-                      "paired_frac_patients_positive": npos / len(both),
-                      "paired_p_sign": float(binomtest(npos, len(both), 0.5).pvalue),
-                      "paired_median_pathway_dCI": float(np.nanmedian(per_pathway))})
+            s.update(
+                {
+                    "paired_n": len(both),
+                    "paired_median_patient_dCI": float(np.median(per_patient)),
+                    "paired_frac_patients_positive": npos / len(both),
+                    "paired_p_sign": float(binomtest(npos, len(both), 0.5).pvalue),
+                    "paired_median_pathway_dCI": float(np.nanmedian(per_pathway)),
+                }
+            )
     return out
 
 
@@ -194,6 +209,7 @@ def unit_permutation(summ, value="median_dCI", n_mc=200000, seed=1):
     obs = vals[lab].mean() - vals[~lab].mean()
     n, k = len(vals), int(lab.sum())
     from math import comb
+
     if comb(n, k) <= n_mc:
         null = [vals[list(c)].mean() - np.delete(vals, list(c)).mean() for c in itertools.combinations(range(n), k)]
     else:
@@ -203,8 +219,14 @@ def unit_permutation(summ, value="median_dCI", n_mc=200000, seed=1):
             idx = rng.choice(n, k, replace=False)
             null.append(vals[idx].mean() - np.delete(vals, idx).mean())
     null = np.asarray(null)
-    return {"n_units": n, "n_tumor_units": k, "diff": float(obs), "p_one_sided": float(np.mean(null >= obs - 1e-12)),
-            "p_two_sided": float(np.mean(np.abs(null) >= abs(obs) - 1e-12)), "n_arrangements": len(null)}
+    return {
+        "n_units": n,
+        "n_tumor_units": k,
+        "diff": float(obs),
+        "p_one_sided": float(np.mean(null >= obs - 1e-12)),
+        "p_two_sided": float(np.mean(np.abs(null) >= abs(obs) - 1e-12)),
+        "n_arrangements": len(null),
+    }
 
 
 def block_bootstrap_delta(summ, value, n_boot, seed):
@@ -229,6 +251,7 @@ def calibration(summ, n_boot, seed):
         X = np.column_stack([np.ones(len(x)), x["is_tumor"], x["separation_index"]])
         b, *_ = np.linalg.lstsq(X, x["median_dCI"].values, rcond=None)
         return b
+
     b = fit(d)
     rng = np.random.default_rng(seed)
     blocks = {k: g for k, g in d.groupby("block")}
@@ -239,10 +262,16 @@ def calibration(summ, n_boot, seed):
         if x.is_tumor.nunique() == 2:
             bs.append(fit(x))
     bs = np.asarray(bs)
-    res = {"n_cohorts": len(d), "coef_tumor": float(b[1]), "coef_separation": float(b[2]),
-           "coef_tumor_ci_lo": float(np.percentile(bs[:, 1], 2.5)), "coef_tumor_ci_hi": float(np.percentile(bs[:, 1], 97.5)),
-           "coef_sep_ci_lo": float(np.percentile(bs[:, 2], 2.5)), "coef_sep_ci_hi": float(np.percentile(bs[:, 2], 97.5)),
-           "rho_sep_dCI_all": float(spearmanr(d.separation_index, d.median_dCI).correlation)}
+    res = {
+        "n_cohorts": len(d),
+        "coef_tumor": float(b[1]),
+        "coef_separation": float(b[2]),
+        "coef_tumor_ci_lo": float(np.percentile(bs[:, 1], 2.5)),
+        "coef_tumor_ci_hi": float(np.percentile(bs[:, 1], 97.5)),
+        "coef_sep_ci_lo": float(np.percentile(bs[:, 2], 2.5)),
+        "coef_sep_ci_hi": float(np.percentile(bs[:, 2], 97.5)),
+        "rho_sep_dCI_all": float(spearmanr(d.separation_index, d.median_dCI).correlation),
+    }
     for reg in ("Cancer", "Neuro"):
         g = d[d.regime == reg]
         res[f"separation_median_{reg}"] = float(g.separation_index.median())
@@ -269,6 +298,8 @@ def regime_tests(summ, n_boot, seed):
             r.update({f"unitperm_{k}": v for k, v in unit_permutation(sub).items()})
         res[name] = r
     ext = summ[summ.set == "extension"]
-    res["extension"] = {k: {"median_dCI": float(v.median_dCI), "p_wilcoxon_dCI": float(v.p_wilcoxon_dCI),
-                            "n_sig_bh": int(v.n_sig_bh)} for k, v in ext.set_index("key").iterrows()}
+    res["extension"] = {
+        k: {"median_dCI": float(v.median_dCI), "p_wilcoxon_dCI": float(v.p_wilcoxon_dCI), "n_sig_bh": int(v.n_sig_bh)}
+        for k, v in ext.set_index("key").iterrows()
+    }
     return res

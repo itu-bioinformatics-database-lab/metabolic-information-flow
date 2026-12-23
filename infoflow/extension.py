@@ -1,14 +1,15 @@
 """Extension analyses of Module A.
 
-  * pathway_features      per-sample CI, a GPR-free gene-dispersion baseline (GD) and
-                          mean expression (ME) for every pathway
-  * gpr_added_value       does CI carry disease information beyond GD and ME?
-  * survival_project      canalization score and overall / progression-free survival
-  * trait_association     canalization score against continuous disease stage
-  * propagation           does a pathway's canalization shift predict the shift in the
-                          dispersion of its measured metabolites?
-  * meta_random           DerSimonian-Laird random-effects meta-analysis
+* pathway_features      per-sample CI, a GPR-free gene-dispersion baseline (GD) and
+                        mean expression (ME) for every pathway
+* gpr_added_value       does CI carry disease information beyond GD and ME?
+* survival_project      canalization score and overall / progression-free survival
+* trait_association     canalization score against continuous disease stage
+* propagation           does a pathway's canalization shift predict the shift in the
+                        dispersion of its measured metabolites?
+* meta_random           DerSimonian-Laird random-effects meta-analysis
 """
+
 import warnings
 
 import numpy as np
@@ -44,10 +45,18 @@ def pathway_features(prep, cfg, min_features=3):
         if len(gidx) > 1:
             v = np.nanvar(x, axis=1, ddof=1)
             with np.errstate(invalid="ignore", divide="ignore"):
-                GD[:, k] = v / (mu ** 2 + v)
+                GD[:, k] = v / (mu**2 + v)
     big = np.array([len(r) >= min_features and len(g) >= min_features for _, r, g, _ in pws])
-    return {"pws": pws, "names": [p[0] for p in pws], "CI": st["CI"], "CR": st["CR"], "GD": GD, "ME": ME,
-            "big": big, "samples": list(T.index)}
+    return {
+        "pws": pws,
+        "names": [p[0] for p in pws],
+        "CI": st["CI"],
+        "CR": st["CR"],
+        "GD": GD,
+        "ME": ME,
+        "big": big,
+        "samples": list(T.index),
+    }
 
 
 def int_transform(A):
@@ -86,6 +95,7 @@ def cv_auc(F, y, seed, n_rep=5, n_fold=5):
     from sklearn.model_selection import StratifiedKFold
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
+
     F = np.where(np.isfinite(F), F, 0.0)
     if min(np.bincount(y)) < n_fold:
         return np.nan
@@ -107,8 +117,14 @@ def gpr_added_value(feats, healthy, seed):
     y = (~np.asarray(healthy, bool)).astype(int)
     CI, GD, ME = (int_transform(feats[k][:, b]) for k in ("CI", "GD", "ME"))
     out = {"n_pathways_big": int(b.sum())}
-    for name, F in (("CI", CI), ("GD", GD), ("ME", ME), ("CI+ME", np.hstack([CI, ME])), ("GD+ME", np.hstack([GD, ME])),
-                    ("GD+ME+CI", np.hstack([GD, ME, CI]))):
+    for name, F in (
+        ("CI", CI),
+        ("GD", GD),
+        ("ME", ME),
+        ("CI+ME", np.hstack([CI, ME])),
+        ("GD+ME", np.hstack([GD, ME])),
+        ("GD+ME+CI", np.hstack([GD, ME, CI])),
+    ):
         out[f"auc_{name}"] = cv_auc(F, y, seed)
     # per pathway: disease effect on CI, and on CI adjusted for GD and ME
     rows = []
@@ -122,10 +138,17 @@ def gpr_added_value(feats, healthy, seed):
         X1 = np.column_stack([X0, gd[ok], me[ok]])
         _, t0, d0 = _ols(ci[ok], X0)
         b1, t1, d1 = _ols(ci[ok], X1)
-        rows.append({"Pathway": pw, "t_CI": t0[1], "p_CI": 2 * tdist.sf(abs(t0[1]), d0),
-                     "t_CI_adj_GD_ME": t1[1], "p_CI_adj_GD_ME": 2 * tdist.sf(abs(t1[1]), d1),
-                     "p_GD": welch_p(gd[ok][y[ok] == 1], gd[ok][y[ok] == 0]),
-                     "rho_CI_GD": spearmanr(ci[ok], gd[ok]).correlation})
+        rows.append(
+            {
+                "Pathway": pw,
+                "t_CI": t0[1],
+                "p_CI": 2 * tdist.sf(abs(t0[1]), d0),
+                "t_CI_adj_GD_ME": t1[1],
+                "p_CI_adj_GD_ME": 2 * tdist.sf(abs(t1[1]), d1),
+                "p_GD": welch_p(gd[ok][y[ok] == 1], gd[ok][y[ok] == 0]),
+                "rho_CI_GD": spearmanr(ci[ok], gd[ok]).correlation,
+            }
+        )
     pt = pd.DataFrame(rows)
     if len(pt):
         for c in ("p_CI", "p_CI_adj_GD_ME", "p_GD"):
@@ -141,6 +164,7 @@ def gpr_added_value(feats, healthy, seed):
 # --------------------------------------------------------------------------- survival
 def cox(df, time, event, covs):
     import statsmodels.api as sm
+
     d = df[[time, event] + covs].dropna()
     d = d[d[time] > 0]
     if len(d) < 30 or d[event].sum() < 10:
@@ -154,8 +178,13 @@ def cox(df, time, event, covs):
         m = sm.PHReg(d[time].astype(float), X, status=d[event].astype(int), ties="efron").fit(disp=0)
     except Exception:  # noqa: BLE001
         return None
-    return {"params": pd.Series(m.params, index=X.columns), "bse": pd.Series(m.bse, index=X.columns),
-            "llf": float(m.llf), "n": int(len(d)), "events": int(d[event].sum())}
+    return {
+        "params": pd.Series(m.params, index=X.columns),
+        "bse": pd.Series(m.bse, index=X.columns),
+        "llf": float(m.llf),
+        "n": int(len(d)),
+        "events": int(d[event].sum()),
+    }
 
 
 def survival_project(key, feats, clin, purity, min_events=10):
@@ -164,7 +193,7 @@ def survival_project(key, feats, clin, purity, min_events=10):
     d = clin.copy()
     d["CS"] = score(feats["CI"], b)
     d["GS"] = score(feats["GD"], b)
-    d["purity"] = -purity if purity is not None else np.nan   # ESTIMATE score is inverse purity
+    d["purity"] = -purity if purity is not None else np.nan  # ESTIMATE score is inverse purity
     covs = ["age"]
     if d["stage"].notna().mean() >= 0.5:
         covs.append("stage")
@@ -176,10 +205,20 @@ def survival_project(key, feats, clin, purity, min_events=10):
             continue
         if d[ep].sum() < min_events:
             continue
-        r = {"Project": key, "endpoint": ep, "n": int(d[[ep, f"{ep}.time"]].dropna().shape[0]), "events": int(d[ep].sum()),
-             "covariates": "+".join(covs)}
-        for name, terms in (("CS", ["CS"]), ("GS", ["GS"]), ("CS_adj", ["CS"] + covs), ("GS_adj", ["GS"] + covs),
-                            ("CS_GS_adj", ["CS", "GS"] + covs)):
+        r = {
+            "Project": key,
+            "endpoint": ep,
+            "n": int(d[[ep, f"{ep}.time"]].dropna().shape[0]),
+            "events": int(d[ep].sum()),
+            "covariates": "+".join(covs),
+        }
+        for name, terms in (
+            ("CS", ["CS"]),
+            ("GS", ["GS"]),
+            ("CS_adj", ["CS"] + covs),
+            ("GS_adj", ["GS"] + covs),
+            ("CS_GS_adj", ["CS", "GS"] + covs),
+        ):
             m = cox(d, f"{ep}.time", ep, terms)
             if m is None:
                 continue
@@ -200,8 +239,9 @@ def survival_project(key, feats, clin, purity, min_events=10):
             dd = d.assign(z=Z[:, j])
             m = cox(dd, f"{ep}.time", ep, ["z"] + [c for c in covs if c != "purity"])
             if m is not None:
-                prow.append({"Project": key, "endpoint": ep, "Pathway": pw, "logHR": float(m["params"].iloc[0]),
-                             "se": float(m["bse"].iloc[0])})
+                prow.append(
+                    {"Project": key, "endpoint": ep, "Pathway": pw, "logHR": float(m["params"].iloc[0]), "se": float(m["bse"].iloc[0])}
+                )
     return rows, prow
 
 
@@ -212,17 +252,26 @@ def meta_random(est, se):
     k = len(est)
     if k < 2:
         return {"k": k}
-    w = 1 / se ** 2
+    w = 1 / se**2
     fe = np.sum(w * est) / w.sum()
     Q = np.sum(w * (est - fe) ** 2)
-    tau2 = max(0.0, (Q - (k - 1)) / (w.sum() - np.sum(w ** 2) / w.sum()))
-    wr = 1 / (se ** 2 + tau2)
+    tau2 = max(0.0, (Q - (k - 1)) / (w.sum() - np.sum(w**2) / w.sum()))
+    wr = 1 / (se**2 + tau2)
     re = np.sum(wr * est) / wr.sum()
     sre = np.sqrt(1 / wr.sum())
     z = re / sre
-    return {"k": k, "logHR": float(re), "se": float(sre), "HR": float(np.exp(re)), "ci_lo": float(np.exp(re - 1.96 * sre)),
-            "ci_hi": float(np.exp(re + 1.96 * sre)), "p": float(2 * norm.sf(abs(z))), "tau2": float(tau2),
-            "I2": float(max(0.0, (Q - (k - 1)) / Q)) if Q > 0 else 0.0, "n_positive": int(np.sum(est > 0))}
+    return {
+        "k": k,
+        "logHR": float(re),
+        "se": float(sre),
+        "HR": float(np.exp(re)),
+        "ci_lo": float(np.exp(re - 1.96 * sre)),
+        "ci_hi": float(np.exp(re + 1.96 * sre)),
+        "p": float(2 * norm.sf(abs(z))),
+        "tau2": float(tau2),
+        "I2": float(max(0.0, (Q - (k - 1)) / Q)) if Q > 0 else 0.0,
+        "n_positive": int(np.sum(est > 0)),
+    }
 
 
 # --------------------------------------------------------------------------- traits
@@ -246,14 +295,34 @@ def trait_association(key, feats, traits, covars, extra_covars=None):
                     continue
                 if adj == "none":
                     rho, p = spearmanr(x[sc], x[tr])
-                    rows.append({"Cohort": key, "trait": tr[6:], "score": sc, "adjustment": adj, "n": len(x), "estimate": rho, "p": p,
-                                 "statistic": "spearman_rho"})
+                    rows.append(
+                        {
+                            "Cohort": key,
+                            "trait": tr[6:],
+                            "score": sc,
+                            "adjustment": adj,
+                            "n": len(x),
+                            "estimate": rho,
+                            "p": p,
+                            "statistic": "spearman_rho",
+                        }
+                    )
                 else:
                     Xm = np.column_stack([np.ones(len(x)), rankdata(x[tr]) / len(x)] + [x[c].values for c in cv])
                     yv = rankdata(x[sc]) / len(x)
                     beta, t, dof = _ols(yv, Xm)
-                    rows.append({"Cohort": key, "trait": tr[6:], "score": sc, "adjustment": adj, "n": len(x), "estimate": beta[1],
-                                 "p": 2 * tdist.sf(abs(t[1]), dof), "statistic": "rank_regression_beta"})
+                    rows.append(
+                        {
+                            "Cohort": key,
+                            "trait": tr[6:],
+                            "score": sc,
+                            "adjustment": adj,
+                            "n": len(x),
+                            "estimate": beta[1],
+                            "p": 2 * tdist.sf(abs(t[1]), dof),
+                            "statistic": "rank_regression_beta",
+                        }
+                    )
     # pathway level, unadjusted Spearman of CI with each trait
     prow = []
     names = [n for n, k in zip(feats["names"], b) if k]
@@ -289,11 +358,18 @@ def propagation(key, feats, M, healthy, rng, n_null=1000, min_mets=3):
             continue
         DM = np.nanvar(Z[:, idx], axis=1, ddof=1)
         ci, gd = feats["CI"][:, k], feats["GD"][:, k]
-        rows.append({"Pathway": pw, "n_mets": len(idx), "dCI": np.nanmean(ci[~healthy]) - np.nanmean(ci[healthy]),
-                     "dGD": np.nanmean(gd[~healthy]) - np.nanmean(gd[healthy]),
-                     "dDM": np.nanmean(DM[~healthy]) - np.nanmean(DM[healthy]),
-                     "rho_sample_CI_DM": spearmanr(ci, DM, nan_policy="omit").correlation,
-                     "rho_sample_GD_DM": spearmanr(gd, DM, nan_policy="omit").correlation, "idx": idx})
+        rows.append(
+            {
+                "Pathway": pw,
+                "n_mets": len(idx),
+                "dCI": np.nanmean(ci[~healthy]) - np.nanmean(ci[healthy]),
+                "dGD": np.nanmean(gd[~healthy]) - np.nanmean(gd[healthy]),
+                "dDM": np.nanmean(DM[~healthy]) - np.nanmean(DM[healthy]),
+                "rho_sample_CI_DM": spearmanr(ci, DM, nan_policy="omit").correlation,
+                "rho_sample_GD_DM": spearmanr(gd, DM, nan_policy="omit").correlation,
+                "idx": idx,
+            }
+        )
     rows = [r for r in rows if np.isfinite(r["dCI"]) and np.isfinite(r["dDM"])]
     if len(rows) < 8:
         return None, None
@@ -310,12 +386,21 @@ def propagation(key, feats, M, healthy, rng, n_null=1000, min_mets=3):
             dDM.append(np.nanmean(DM[~healthy]) - np.nanmean(DM[healthy]))
         null.append(spearmanr(t.dCI, dDM, nan_policy="omit").correlation)
     null = np.asarray(null)
-    summ = {"Cohort": key, "n_pathways": len(t), "rho_dCI_dDM": obs, "rho_dGD_dDM": obs_gd,
-            "p_null_one_sided": float((np.sum(null[np.isfinite(null)] >= obs) + 1) / (np.isfinite(null).sum() + 1))
-            if np.isfinite(obs) and np.isfinite(null).sum() >= 100 else np.nan,
-            "null_mean": float(np.nanmean(null)), "null_sd": float(np.nanstd(null)),
-            "median_rho_sample_CI_DM": float(t.rho_sample_CI_DM.median()),
-            "median_rho_sample_GD_DM": float(t.rho_sample_GD_DM.median())}
+    summ = {
+        "Cohort": key,
+        "n_pathways": len(t),
+        "rho_dCI_dDM": obs,
+        "rho_dGD_dDM": obs_gd,
+        "p_null_one_sided": (
+            float((np.sum(null[np.isfinite(null)] >= obs) + 1) / (np.isfinite(null).sum() + 1))
+            if np.isfinite(obs) and np.isfinite(null).sum() >= 100
+            else np.nan
+        ),
+        "null_mean": float(np.nanmean(null)),
+        "null_sd": float(np.nanstd(null)),
+        "median_rho_sample_CI_DM": float(t.rho_sample_CI_DM.median()),
+        "median_rho_sample_GD_DM": float(t.rho_sample_GD_DM.median()),
+    }
     t.insert(0, "Cohort", key)
     return summ, t.drop(columns="idx")
 
@@ -339,16 +424,22 @@ def adjusted_effects(feats, healthy, Z):
         X0 = np.column_stack([np.ones(ok.sum()), y[ok]])
         b0, t0, d0 = _ols(CI[ok, j], X0)
         b1, t1, d1 = _ols(CI[ok, j], np.column_stack([X0, Zs]))
-        rows.append({"Pathway": pw, "beta": b0[1], "p": 2 * tdist.sf(abs(t0[1]), d0),
-                     "beta_adj": b1[1], "p_adj": 2 * tdist.sf(abs(t1[1]), d1)})
+        rows.append(
+            {"Pathway": pw, "beta": b0[1], "p": 2 * tdist.sf(abs(t0[1]), d0), "beta_adj": b1[1], "p_adj": 2 * tdist.sf(abs(t1[1]), d1)}
+        )
     pt = pd.DataFrame(rows)
     if not len(pt):
         return {}, pt
     pt["q"], pt["q_adj"] = bh_adjust(pt.p.values), bh_adjust(pt.p_adj.values)
-    summ = {"n_pathways": int(len(pt)), "median_beta": float(pt.beta.median()), "median_beta_adj": float(pt.beta_adj.median()),
-            "n_sig": int((pt.q < 0.05).sum()), "n_sig_adj": int((pt.q_adj < 0.05).sum()),
-            "n_positive": int((pt.beta > 0).sum()), "n_positive_adj": int((pt.beta_adj > 0).sum()),
-            "frac_same_sign": float(np.mean(np.sign(pt.beta) == np.sign(pt.beta_adj))),
-            "p_sign_adj": float(__import__("scipy.stats", fromlist=["binomtest"]).binomtest(
-                int((pt.beta_adj > 0).sum()), len(pt), 0.5).pvalue)}
+    summ = {
+        "n_pathways": int(len(pt)),
+        "median_beta": float(pt.beta.median()),
+        "median_beta_adj": float(pt.beta_adj.median()),
+        "n_sig": int((pt.q < 0.05).sum()),
+        "n_sig_adj": int((pt.q_adj < 0.05).sum()),
+        "n_positive": int((pt.beta > 0).sum()),
+        "n_positive_adj": int((pt.beta_adj > 0).sum()),
+        "frac_same_sign": float(np.mean(np.sign(pt.beta) == np.sign(pt.beta_adj))),
+        "p_sign_adj": float(__import__("scipy.stats", fromlist=["binomtest"]).binomtest(int((pt.beta_adj > 0).sum()), len(pt), 0.5).pvalue),
+    }
     return summ, pt

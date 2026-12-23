@@ -9,6 +9,7 @@ For brain tissue the relevant composition axis is the balance of neurons and
 glia, so neurodegeneration cohorts are scored with canonical marker genes of
 neurons, astrocytes, microglia and oligodendrocytes instead.
 """
+
 import numpy as np
 import pandas as pd
 from scipy.stats import rankdata, spearmanr
@@ -36,14 +37,26 @@ def ssgsea(X, gene_set, alpha=0.25):
 
 
 BRAIN_MARKERS = {
-    "neuron": ["SNAP25", "SYT1", "STMN2", "GAP43", "RBFOX3", "SYN1", "GABRA1", "VSNL1", "NRGN", "CALY", "ENO2",
-               "SLC17A7", "GAD1", "GAD2", "NEFL"],
-    "astrocyte": ["GFAP", "AQP4", "ALDH1L1", "SLC1A2", "SLC1A3", "GJA1", "SOX9", "ALDOC", "GLUL", "FGFR3", "NDRG2",
-                  "SLC4A4"],
-    "microglia": ["CX3CR1", "P2RY12", "TMEM119", "CSF1R", "C1QA", "C1QB", "C1QC", "AIF1", "ITGAM", "TYROBP", "CD68",
-                  "HEXB"],
-    "oligodendrocyte": ["MBP", "PLP1", "MOG", "MAG", "MOBP", "CLDN11", "OLIG2", "CNP", "ERMN", "OPALIN", "ST18",
-                        "ENPP6"],
+    "neuron": [
+        "SNAP25",
+        "SYT1",
+        "STMN2",
+        "GAP43",
+        "RBFOX3",
+        "SYN1",
+        "GABRA1",
+        "VSNL1",
+        "NRGN",
+        "CALY",
+        "ENO2",
+        "SLC17A7",
+        "GAD1",
+        "GAD2",
+        "NEFL",
+    ],
+    "astrocyte": ["GFAP", "AQP4", "ALDH1L1", "SLC1A2", "SLC1A3", "GJA1", "SOX9", "ALDOC", "GLUL", "FGFR3", "NDRG2", "SLC4A4"],
+    "microglia": ["CX3CR1", "P2RY12", "TMEM119", "CSF1R", "C1QA", "C1QB", "C1QC", "AIF1", "ITGAM", "TYROBP", "CD68", "HEXB"],
+    "oligodendrocyte": ["MBP", "PLP1", "MOG", "MAG", "MOBP", "CLDN11", "OLIG2", "CNP", "ERMN", "OPALIN", "ST18", "ENPP6"],
 }
 
 
@@ -81,6 +94,7 @@ def adjusted_shifts(CI, healthy, comp, covariates):
     the composition scores as covariates. Effects are mean-rank differences scaled
     to [-1, 1] (comparable to a rank-biserial correlation)."""
     from scipy.stats import t as tdist
+
     n = CI.shape[0]
     dis = (~healthy).astype(float)
     Z = comp[covariates].values
@@ -126,5 +140,4 @@ def purity_strata_shift(CI, healthy, comp):
     pure, impure = d[e <= lo], d[e >= hi]
     ctrl = np.where(healthy)[0]
     mc = np.nanmean(CI[ctrl], axis=0)
-    return pd.DataFrame({"dCI_high_purity": np.nanmean(CI[pure], axis=0) - mc,
-                         "dCI_low_purity": np.nanmean(CI[impure], axis=0) - mc})
+    return pd.DataFrame({"dCI_high_purity": np.nanmean(CI[pure], axis=0) - mc, "dCI_low_purity": np.nanmean(CI[impure], axis=0) - mc})

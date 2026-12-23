@@ -11,6 +11,7 @@ Additions: within-group modes, per-pair permutation null (metabolite
 profiles permuted across samples), excess MI, decay fits, degree-preserving
 rewired networks, sample-size- and coverage-matched resampling.
 """
+
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
@@ -79,8 +80,21 @@ def mode_mask(prep, mode):
     raise ValueError(mode)
 
 
-def compute_pairs(prep, mode, graph_name, G, remove_currency, cfg, seed, n_perm=None,
-                  sample_idx=None, met_subset=None, genes=None, mets=None, dist_cache=None):
+def compute_pairs(
+    prep,
+    mode,
+    graph_name,
+    G,
+    remove_currency,
+    cfg,
+    seed,
+    n_perm=None,
+    sample_idx=None,
+    met_subset=None,
+    genes=None,
+    mets=None,
+    dist_cache=None,
+):
     """MI table for one cohort / mode / graph. Returns DataFrame."""
     recon = prep.recon
     mask = mode_mask(prep, mode)
@@ -105,15 +119,30 @@ def compute_pairs(prep, mode, graph_name, G, remove_currency, cfg, seed, n_perm=
             d = distances_from_gene(G, recon, g, top_m, remove_currency)
         for m, L in d.items():
             mi = mi_codes(gcodes[g], mcodes[m])
-            r = {"Cohort": prep.key, "Regime": prep.regime, "mode": mode, "graph": graph_name,
-                 "Gene": g, "Gene_symbol": recon.gene_symbol.get(g, g), "Metabolite": m,
-                 "Distance_L": int(L), "Layer": layer_of(L), "Raw_MI": mi, "Weighted_MI": mi / (L ** 2),
-                 "n_samples": len(idx)}
+            r = {
+                "Cohort": prep.key,
+                "Regime": prep.regime,
+                "mode": mode,
+                "graph": graph_name,
+                "Gene": g,
+                "Gene_symbol": recon.gene_symbol.get(g, g),
+                "Metabolite": m,
+                "Distance_L": int(L),
+                "Layer": layer_of(L),
+                "Raw_MI": mi,
+                "Weighted_MI": mi / (L**2),
+                "n_samples": len(idx),
+            }
             if n_perm > 0:
                 nl = mi_null(gcodes[g], mperm[m])
-                r.update({"null_mean": float(nl.mean()), "null_q95": float(np.percentile(nl, 95)),
-                          "excess_MI": mi - float(nl.mean()),
-                          "p_perm": float((np.sum(nl >= mi - 1e-12) + 1) / (n_perm + 1))})
+                r.update(
+                    {
+                        "null_mean": float(nl.mean()),
+                        "null_q95": float(np.percentile(nl, 95)),
+                        "excess_MI": mi - float(nl.mean()),
+                        "p_perm": float((np.sum(nl >= mi - 1e-12) + 1) / (n_perm + 1)),
+                    }
+                )
             rows.append(r)
     df = pd.DataFrame(rows)
     if not df.empty and "p_perm" in df:
@@ -125,8 +154,14 @@ def decay_summary(pairs, n_boot, rng):
     """Per cohort/mode/graph: layer means, slopes, power-law and exponential fits."""
     rows = []
     for (c, mode, gname), d in pairs.groupby(["Cohort", "mode", "graph"]):
-        r = {"Cohort": c, "Regime": d["Regime"].iloc[0], "mode": mode, "graph": gname, "n_pairs": len(d),
-             "n_samples": int(d["n_samples"].iloc[0])}
+        r = {
+            "Cohort": c,
+            "Regime": d["Regime"].iloc[0],
+            "mode": mode,
+            "graph": gname,
+            "n_pairs": len(d),
+            "n_samples": int(d["n_samples"].iloc[0]),
+        }
         for lay in ("L=2", "L=4", ">=6"):
             s = d[d["Layer"] == lay]
             r[f"n_{lay}"] = len(s)
@@ -194,9 +229,19 @@ def longrange_pairs(pairs):
         defs[(mode, gname)] = d
         for col in [c for c in d.columns if c.startswith("sc_")]:
             for (c, lay), s in d[d["Distance_L"] >= 4].groupby(["Cohort", "Layer"]):
-                rows.append({"mode": mode, "graph": gname, "definition": col, "Cohort": c,
-                             "Regime": s["Regime"].iloc[0], "Layer": lay, "count": int(s[col].sum()),
-                             "eligible_pairs": len(s), "fraction": float(s[col].mean())})
+                rows.append(
+                    {
+                        "mode": mode,
+                        "graph": gname,
+                        "definition": col,
+                        "Cohort": c,
+                        "Regime": s["Regime"].iloc[0],
+                        "Layer": lay,
+                        "count": int(s[col].sum()),
+                        "eligible_pairs": len(s),
+                        "fraction": float(s[col].mean()),
+                    }
+                )
     return pd.DataFrame(rows), defs
 
 
@@ -243,6 +288,7 @@ def rewired_distances(recon, needed, swaps_per_edge, seed):
     (gene-reaction and reaction-metabolite edges swapped separately) and
     return {(gene, metabolite): L} for the requested pairs."""
     import networkx as nx
+
     rng = np.random.default_rng(seed)
     gr, rm = [], []
     for rid in recon.rxn_ids:
@@ -288,13 +334,21 @@ def rewired_comparison(pairs, rewired_list):
                 sp.append(f.get("spearman_MI_L", np.nan))
         sl, sp = np.array(sl, float), np.array(sp, float)
         if len(sl):
-            rows.append({"Cohort": c, "Regime": d["Regime"].iloc[0], "mode": mode,
-                         "observed_slope": obs, "rewired_slope_mean": float(np.nanmean(sl)),
-                         "rewired_slope_sd": float(np.nanstd(sl)),
-                         "z_slope": float((obs - np.nanmean(sl)) / (np.nanstd(sl) + 1e-12)),
-                         "p_slope_more_negative": float((np.sum(sl <= obs) + 1) / (len(sl) + 1)),
-                         "observed_spearman": obs_sp, "rewired_spearman_mean": float(np.nanmean(sp)),
-                         "n_networks": len(sl)})
+            rows.append(
+                {
+                    "Cohort": c,
+                    "Regime": d["Regime"].iloc[0],
+                    "mode": mode,
+                    "observed_slope": obs,
+                    "rewired_slope_mean": float(np.nanmean(sl)),
+                    "rewired_slope_sd": float(np.nanstd(sl)),
+                    "z_slope": float((obs - np.nanmean(sl)) / (np.nanstd(sl) + 1e-12)),
+                    "p_slope_more_negative": float((np.sum(sl <= obs) + 1) / (len(sl) + 1)),
+                    "observed_spearman": obs_sp,
+                    "rewired_spearman_mean": float(np.nanmean(sp)),
+                    "n_networks": len(sl),
+                }
+            )
     return pd.DataFrame(rows)
 
 

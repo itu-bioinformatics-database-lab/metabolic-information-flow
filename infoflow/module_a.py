@@ -12,6 +12,7 @@ Reference implementation (variant V0):
 Variants V1-V6 change one choice at a time; sample-label and gene-label
 permutations provide the null distributions.
 """
+
 import numpy as np
 import pandas as pd
 from scipy.stats import entropy as sp_entropy
@@ -161,16 +162,24 @@ def run_variant(prep, variant, cfg, rng, T_override=None, with_perm=True):
         leaves = {c: T[c].values.astype(float) for c in T.columns}
     n = T.shape[0]
     ras = compute_ras(recon, n, leaves, mode=spec["mode"], rule=spec["rule"])
-    pws = build_pathways(recon, list(T.columns), list(prep.M.columns), ras, spec["mode"], spec["require_metab"],
-                         spec.get("min_features", 1))
+    pws = build_pathways(
+        recon, list(T.columns), list(prep.M.columns), ras, spec["mode"], spec["require_metab"], spec.get("min_features", 1)
+    )
     stats = per_sample_stats(T.values.astype(float), ras, pws, cfg["entropy_bins"])
     sick = ~prep.healthy
     rows = []
     for k, (pw, ridx, gidx, mets) in enumerate(pws):
-        r = {"Cohort": prep.key, "Regime": prep.regime, "Variant": variant, "Pathway": pw,
-             "n_genes": len(gidx), "n_reactions": len(ridx), "n_metabolites": len(mets),
-             "n_reactions_zero_RAS": int(np.sum(np.all(np.nan_to_num(ras[:, ridx]) == 0, axis=0))),
-             "frac_samples_HT_zero": float(np.mean(stats["HT"][:, k] == 0))}
+        r = {
+            "Cohort": prep.key,
+            "Regime": prep.regime,
+            "Variant": variant,
+            "Pathway": pw,
+            "n_genes": len(gidx),
+            "n_reactions": len(ridx),
+            "n_metabolites": len(mets),
+            "n_reactions_zero_RAS": int(np.sum(np.all(np.nan_to_num(ras[:, ridx]) == 0, axis=0))),
+            "frac_samples_HT_zero": float(np.mean(stats["HT"][:, k] == 0)),
+        }
         for m in ("CR", "CI", "HT", "HR", "varT", "varR"):
             x = stats[m][:, k]
             r[f"mean_{m}_sick"] = float(np.nanmean(x[sick])) if sick.any() else np.nan

@@ -10,6 +10,7 @@
 
 Usage:  python run_extension.py --config extension_config.json [--stage fetch|analyze|all]
 """
+
 import argparse
 import json
 import multiprocessing as mp
@@ -41,14 +42,35 @@ from infoflow.recon import Recon  # noqa: E402
 from infoflow.utils import LOG, bh_adjust, load_config, setup_logging, write_json  # noqa: E402
 
 STATE = {}
-SUBDIRS = ("00_run", "01_data", "02_casecontrol", "03_gpr", "04_survival", "05_traits", "06_propagation", "07_celltype",
-           "08_tests", "09_figures")
+SUBDIRS = (
+    "00_run",
+    "01_data",
+    "02_casecontrol",
+    "03_gpr",
+    "04_survival",
+    "05_traits",
+    "06_propagation",
+    "07_celltype",
+    "08_tests",
+    "09_figures",
+)
 
 
 def ext_defaults(cfg):
-    d = {"min_normals": 15, "max_tumors_pan": 500, "exclude_projects": ["TCGA-LAML", "TCGA-DLBC"], "seed": 20261211,
-         "threads": 32, "min_group": 15, "min_cells": 50, "min_lib": 2e4, "n_null": 1000, "n_bootstrap": 2000,
-         "snrna_roots": [], "geo_studies": list(G.GEO_STUDIES)}
+    d = {
+        "min_normals": 15,
+        "max_tumors_pan": 500,
+        "exclude_projects": ["TCGA-LAML", "TCGA-DLBC"],
+        "seed": 20261211,
+        "threads": 32,
+        "min_group": 15,
+        "min_cells": 50,
+        "min_lib": 2e4,
+        "n_null": 1000,
+        "n_bootstrap": 2000,
+        "snrna_roots": [],
+        "geo_studies": list(G.GEO_STUDIES),
+    }
     for k, v in d.items():
         cfg.setdefault(k, v)
     return cfg
@@ -56,8 +78,15 @@ def ext_defaults(cfg):
 
 def rep_cfg(cfg):
     r = RR.rep_defaults(json.load(open(cfg["replication_config"])))
-    r.update({"results_dir": cfg["results_dir"], "min_normals": cfg["min_normals"], "threads": cfg["threads"],
-              "min_group": cfg["min_group"], "n_bootstrap": cfg["n_bootstrap"]})
+    r.update(
+        {
+            "results_dir": cfg["results_dir"],
+            "min_normals": cfg["min_normals"],
+            "threads": cfg["threads"],
+            "min_group": cfg["min_group"],
+            "n_bootstrap": cfg["n_bootstrap"],
+        }
+    )
     return r
 
 
@@ -109,8 +138,7 @@ def col(df, *names):
 
 
 def num(s):
-    return pd.to_numeric(pd.Series(s).astype(str).str.replace("+", "", regex=False).str.extract(r"([-\d.]+)")[0],
-                         errors="coerce").values
+    return pd.to_numeric(pd.Series(s).astype(str).str.replace("+", "", regex=False).str.extract(r"([-\d.]+)")[0], errors="coerce").values
 
 
 def rosmap_clinical_paths(cfg_orig, found):
@@ -181,8 +209,14 @@ def casecontrol_entries(cfg, rcfg, cfg_orig, resolver, inv):
         if k == "AD2":
             paired["Mayo"] |= {re.sub(r"\D", "", str(i)) for i in c.T.index}
             paired["MayoRNASeq_exact"] |= set(map(str, c.T.index))
-        spec = {"key": k, "regime": c.regime, "study": "atlas" if c.regime == "Cancer" else k, "tissue": RR.DISPLAY[k],
-                "set": "discovery", "block": RR.DISC_BLOCK.get(k, k)}
+        spec = {
+            "key": k,
+            "regime": c.regime,
+            "study": "atlas" if c.regime == "Cancer" else k,
+            "tissue": RR.DISPLAY[k],
+            "set": "discovery",
+            "block": RR.DISC_BLOCK.get(k, k),
+        }
         ents.append(entry("cc", spec, c.T, RP.to_symbols(c.T, resolver), c.healthy, M=c.M))
     for spec, X, Xs, h, cid in RR.tcga_cohorts(rcfg)[0]:
         ents.append(entry("cc", spec, X, Xs, h, case_ids=cid))
@@ -200,8 +234,11 @@ def casecontrol_entries(cfg, rcfg, cfg_orig, resolver, inv):
             gs = G.GEO_STUDIES[acc]
             regions = [None]
             if gs.get("region_tag") and gs["region_tag"] in smp.columns:
-                smp["_region"] = smp[gs["region_tag"]].astype(str).map(lambda v: "motor" if "motor" in v.lower() else
-                                                                       ("frontal" if "frontal" in v.lower() else None))
+                smp["_region"] = (
+                    smp[gs["region_tag"]]
+                    .astype(str)
+                    .map(lambda v: "motor" if "motor" in v.lower() else ("frontal" if "frontal" in v.lower() else None))
+                )
                 regions = sorted(smp["_region"].dropna().unique())
             for name in gs["contrasts"]:
                 for reg in regions:
@@ -217,8 +254,15 @@ def casecontrol_entries(cfg, rcfg, cfg_orig, resolver, inv):
                         continue
                     X = T.loc[lab.index]
                     X = X.loc[:, X.notna().mean() > 0.8].fillna(X.median())
-                    spec = {"key": key, "regime": "Neuro", "study": acc, "tissue": gs["tissue"] + (f" {reg}" if reg else ""),
-                            "set": "replication", "block": acc, "disease": name}
+                    spec = {
+                        "key": key,
+                        "regime": "Neuro",
+                        "study": acc,
+                        "tissue": gs["tissue"] + (f" {reg}" if reg else ""),
+                        "set": "replication",
+                        "block": acc,
+                        "disease": name,
+                    }
                     ents.append(entry("cc", spec, X, RP.to_symbols(X, resolver), (lab == "control").values))
                     info.append({**row, "status": "used"})
             if gs.get("trait") and gs["trait"] in smp.columns:
@@ -229,8 +273,7 @@ def casecontrol_entries(cfg, rcfg, cfg_orig, resolver, inv):
                 X = T.loc[keep[keep].index]
                 traits = pd.DataFrame({"trait_" + re.sub(r"\W+", "_", gs["trait"]): tr[keep].values}, index=X.index)
                 spec = {"key": f"{acc}_trait", "regime": "Neuro", "study": acc, "set": "trait"}
-                ents.append(entry("trait", spec, X, RP.to_symbols(X, resolver), (lab[keep] == "control").values,
-                                  traits=traits, covars=[]))
+                ents.append(entry("trait", spec, X, RP.to_symbols(X, resolver), (lab[keep] == "control").values, traits=traits, covars=[]))
         except Exception as e:  # noqa: BLE001
             LOG.error("GEO %s: %s", acc, traceback.format_exc())
             info.append({"study": acc, "status": f"error: {e!r}"})
@@ -257,8 +300,9 @@ def trait_entries(cfg, rcfg, cfg_orig, resolver, found):
             h = (tr["cogdx"] == 1).values
             spec = {"key": "ROSMAP_bulk_traits", "regime": "Neuro", "study": "ROSMAP", "set": "trait"}
             ents.append(entry("trait", spec, T, RP.to_symbols(T, resolver), h, traits=tr, covars=["age", "sex", "pmi"]))
-        info.append({"cohort": "ROSMAP bulk", "n": int(len(T)),
-                     "n_with_braak": int(tr["trait_braak"].notna().sum()) if "trait_braak" in tr else 0})
+        info.append(
+            {"cohort": "ROSMAP bulk", "n": int(len(T)), "n_with_braak": int(tr["trait_braak"].notna().sum()) if "trait_braak" in tr else 0}
+        )
     except Exception as e:  # noqa: BLE001
         LOG.error("ROSMAP traits: %s", traceback.format_exc())
         info.append({"cohort": "ROSMAP bulk", "status": f"error: {e!r}"})
@@ -287,13 +331,21 @@ def trait_entries(cfg, rcfg, cfg_orig, resolver, found):
                         continue
                     r = ind.reindex(g.individualID.astype(str))
                     cer = num(r[col(r, "CERAD")]) if col(r, "CERAD") else np.full(len(r), np.nan)
-                    traits = pd.DataFrame({
-                        "trait_cdr": num(r[col(r, "CDR")]),
-                        "trait_braak": num(r[col(r, "bbscore", "Braak")]) if col(r, "bbscore", "Braak") else np.nan,
-                        "trait_cerad_severity": pd.Series(cer).map({1: 0, 4: 1, 3: 2, 2: 3}).values,
-                        "age": num(r[col(r, "ageDeath", "AOD", "age_death")]) if col(r, "ageDeath", "AOD", "age_death") else np.nan,
-                        "sex": (r[col(r, "sex")].astype(str).str.lower().str.startswith("m")).astype(float).values if col(r, "sex") else np.nan,
-                        "pmi": num(r[col(r, "pmi", "PMI")]) if col(r, "pmi", "PMI") else np.nan}, index=g.index)
+                    traits = pd.DataFrame(
+                        {
+                            "trait_cdr": num(r[col(r, "CDR")]),
+                            "trait_braak": num(r[col(r, "bbscore", "Braak")]) if col(r, "bbscore", "Braak") else np.nan,
+                            "trait_cerad_severity": pd.Series(cer).map({1: 0, 4: 1, 3: 2, 2: 3}).values,
+                            "age": num(r[col(r, "ageDeath", "AOD", "age_death")]) if col(r, "ageDeath", "AOD", "age_death") else np.nan,
+                            "sex": (
+                                (r[col(r, "sex")].astype(str).str.lower().str.startswith("m")).astype(float).values
+                                if col(r, "sex")
+                                else np.nan
+                            ),
+                            "pmi": num(r[col(r, "pmi", "PMI")]) if col(r, "pmi", "PMI") else np.nan,
+                        },
+                        index=g.index,
+                    )
                     if col(r, "plaqueMean", "PlaqueMean"):
                         traits["trait_plaque_mean"] = num(r[col(r, "plaqueMean", "PlaqueMean")])
                     h = (g.individualID.astype(str).map(lab) == "control").values
@@ -344,12 +396,19 @@ def snrna_entries(cfg, resolver, clin_paths):
             h = (tr["cogdx"] == 1).values[sel]
             if (~h).sum() < cfg["min_group"] or h.sum() < cfg["min_group"]:
                 continue
-            spec = {"key": f"snRNA_{cls}_{contrast}", "regime": "Neuro", "study": "ROSMAP_snRNA", "tissue": cls,
-                    "set": "celltype", "block": "ROSMAP_snRNA"}
+            spec = {
+                "key": f"snRNA_{cls}_{contrast}",
+                "regime": "Neuro",
+                "study": "ROSMAP_snRNA",
+                "tissue": cls,
+                "set": "celltype",
+                "block": "ROSMAP_snRNA",
+            }
             ents.append(entry("cc", spec, X.loc[sel], Xs.loc[sel], h, adjust=tr.loc[sel, depth + ["age", "sex", "pmi"]]))
         spec = {"key": f"snRNA_{cls}_traits", "regime": "Neuro", "study": "ROSMAP_snRNA", "tissue": cls, "set": "trait"}
         ents.append(entry("trait", spec, X, Xs, (tr["cogdx"] == 1).values, traits=tr, covars=["age", "sex", "pmi"] + depth))
         from scipy.stats import mannwhitneyu
+
         for contrast, codes in (("AD", (4,)), ("MCI", (2,))):
             for c in depth:
                 a, b0 = tr.loc[tr.cogdx.isin(codes), c].dropna(), tr.loc[tr.cogdx == 1, c].dropna()
@@ -363,7 +422,11 @@ def survival_entries(cfg):
     ents = []
     cdr = pd.read_csv(cfg["tcga_cdr_csv"]) if os.path.exists(cfg["tcga_cdr_csv"]) else None
     api = pd.read_csv(cfg["tcga_api_clin_csv"]) if os.path.exists(cfg["tcga_api_clin_csv"]) else None
-    clin = pd.concat([x for x in (cdr, api) if x is not None]).drop_duplicates("bcr_patient_barcode") if (cdr is not None or api is not None) else None
+    clin = (
+        pd.concat([x for x in (cdr, api) if x is not None]).drop_duplicates("bcr_patient_barcode")
+        if (cdr is not None or api is not None)
+        else None
+    )
     if clin is None or not os.path.isdir(cfg["tcga_pan_dir"]):
         return ents, {"status": "no clinical data or tumours"}
     clin = clin.set_index("bcr_patient_barcode")
@@ -390,8 +453,15 @@ def survival_entries(cfg):
 def _prep(e):
     M = e.get("M")
     T = e["T"]
-    c = Cohort(e["spec"]["key"], e["spec"]["regime"], T, M if M is not None else pd.DataFrame(index=T.index),
-               e["healthy"], e["spec"].get("set", ""), {})
+    c = Cohort(
+        e["spec"]["key"],
+        e["spec"]["regime"],
+        T,
+        M if M is not None else pd.DataFrame(index=T.index),
+        e["healthy"],
+        e["spec"].get("set", ""),
+        {},
+    )
     return prepare_cohort(c, STATE["recon"], STATE["resolver"], STATE["mres"], STATE["cfg"])
 
 
@@ -465,8 +535,10 @@ def stage_analyze(cfg, inv):
     sn, sn_info = snrna_entries(cfg, resolver, clin_paths)
     sv, sv_info = survival_entries(cfg)
     STATE["entries"] = cc + tr + sn + sv
-    write_json({"casecontrol": cc_info, "traits": tr_info, "snrna": sn_info, "survival": sv_info},
-               os.path.join(out, "01_data", "cohort_construction.json"))
+    write_json(
+        {"casecontrol": cc_info, "traits": tr_info, "snrna": sn_info, "survival": sv_info},
+        os.path.join(out, "01_data", "cohort_construction.json"),
+    )
     LOG.info("Entries: %d case-control, %d trait, %d cell-type, %d survival", len(cc), len(tr), len(sn), len(sv))
     n = len(STATE["entries"])
     order = sorted(range(n), key=lambda i: -STATE["entries"][i]["T"].shape[0])
@@ -507,11 +579,15 @@ def collect(good, out, cfg):
         ok = mp_all.replace([np.inf, -np.inf], np.nan).dropna(subset=["dCI_observed", "dCI_predicted"])
         ok = ok[(ok.dCI_predicted != 0) & ok.Cohort.isin(base.key)]
         from scipy.stats import spearmanr
+
         tests["mapping_rho"] = float(spearmanr(ok.dCI_observed, ok.dCI_predicted).correlation)
         tests["mapping_n"] = int(len(ok))
     neuro_new = summ[(summ.set == "replication") & summ.study.astype(str).str.startswith("GSE")]
-    tests["geo_cohorts"] = neuro_new[["key", "n_disease", "n_control", "n_sig_bh", "median_dCI", "median_dCI_ci_lo",
-                                       "median_dCI_ci_hi", "p_wilcoxon_dCI"]].round(5).to_dict("records")
+    tests["geo_cohorts"] = (
+        neuro_new[["key", "n_disease", "n_control", "n_sig_bh", "median_dCI", "median_dCI_ci_lo", "median_dCI_ci_hi", "p_wilcoxon_dCI"]]
+        .round(5)
+        .to_dict("records")
+    )
     # E2
     gcols = [c for c in summ.columns if c.startswith("gpr_")]
     g = summ[["key", "set", "regime"] + gcols]
@@ -526,25 +602,38 @@ def collect(good, out, cfg):
         "sum_sig_CI": int(gb.get("gpr_n_sig_CI", pd.Series(dtype=float)).sum()),
         "sum_sig_CI_beyond_GD_ME": int(gb.get("gpr_n_sig_CI_beyond_GD_ME", pd.Series(dtype=float)).sum()),
         "sum_sig_CI_not_GD": int(gb.get("gpr_n_sig_CI_not_GD", pd.Series(dtype=float)).sum()),
-        "median_rho_CI_GD": float(gb.get("gpr_median_rho_CI_GD", pd.Series(dtype=float)).median())}
+        "median_rho_CI_GD": float(gb.get("gpr_median_rho_CI_GD", pd.Series(dtype=float)).median()),
+    }
     # E5
     prop = pd.DataFrame([r["propagation"] for r in cc if "propagation" in r])
     prop.to_csv(os.path.join(out, "06_propagation", "propagation_by_cohort.csv"), index=False)
     _cat([r.get("propagation_pathways") for r in cc if "propagation" in r], os.path.join(out, "06_propagation", "propagation_pathways.csv"))
     if len(prop):
         from scipy.stats import combine_pvalues
-        tests["propagation"] = {"n_cohorts": int(len(prop)), "median_rho_dCI_dDM": float(prop.rho_dCI_dDM.median()),
-                                "n_positive": int((prop.rho_dCI_dDM > 0).sum()),
-                                "n_p_lt_0.05": int((prop.p_null_one_sided < 0.05).sum()),
-                                "n_tested": int(prop.p_null_one_sided.notna().sum()),
-                                "fisher_p": float(combine_pvalues(prop.p_null_one_sided.dropna(), method="fisher")[1]),
-                                "median_rho_dGD_dDM": float(prop.rho_dGD_dDM.median())}
+
+        tests["propagation"] = {
+            "n_cohorts": int(len(prop)),
+            "median_rho_dCI_dDM": float(prop.rho_dCI_dDM.median()),
+            "n_positive": int((prop.rho_dCI_dDM > 0).sum()),
+            "n_p_lt_0.05": int((prop.p_null_one_sided < 0.05).sum()),
+            "n_tested": int(prop.p_null_one_sided.notna().sum()),
+            "fisher_p": float(combine_pvalues(prop.p_null_one_sided.dropna(), method="fisher")[1]),
+            "median_rho_dGD_dDM": float(prop.rho_dGD_dDM.median()),
+        }
     # E1
     _cat([r.get("adjusted_pathways") for r in cc], os.path.join(out, "07_celltype", "celltype_adjusted_pathways.csv.gz"))
     ct = summ[summ.set == "celltype"]
     ct.to_csv(os.path.join(out, "07_celltype", "celltype_summary.csv"), index=False)
-    tests["celltype"] = ct[["key", "n_disease", "n_control", "n_sig_bh", "median_dCI", "median_dCI_ci_lo", "median_dCI_ci_hi",
-                            "p_wilcoxon_dCI"] + [c for c in ct.columns if c.startswith("adj_")]].round(5).to_dict("records") if len(ct) else []
+    tests["celltype"] = (
+        ct[
+            ["key", "n_disease", "n_control", "n_sig_bh", "median_dCI", "median_dCI_ci_lo", "median_dCI_ci_hi", "p_wilcoxon_dCI"]
+            + [c for c in ct.columns if c.startswith("adj_")]
+        ]
+        .round(5)
+        .to_dict("records")
+        if len(ct)
+        else []
+    )
     # E4
     tt = _cat([r.get("traits") for r in good if r["kind"] == "trait"], os.path.join(out, "05_traits", "trait_associations.csv"))
     _cat([r.get("trait_pathways") for r in good if r["kind"] == "trait"], os.path.join(out, "05_traits", "trait_pathways.csv.gz"))
@@ -565,10 +654,17 @@ def collect(good, out, cfg):
                     meta.append({"endpoint": ep, "model": m, **E.meta_random(g2[f"logHR_{m}"], g2[f"se_{m}"])})
             if "p_LR_CS_given_GS" in g2:
                 from scipy.stats import combine_pvalues
+
                 pv = g2.p_LR_CS_given_GS.dropna()
-                meta.append({"endpoint": ep, "model": "LR_CS_given_GS_fisher", "k": int(len(pv)),
-                             "p": float(combine_pvalues(pv, method="fisher")[1]) if len(pv) else np.nan,
-                             "n_p_lt_0.05": int((pv < 0.05).sum())})
+                meta.append(
+                    {
+                        "endpoint": ep,
+                        "model": "LR_CS_given_GS_fisher",
+                        "k": int(len(pv)),
+                        "p": float(combine_pvalues(pv, method="fisher")[1]) if len(pv) else np.nan,
+                        "n_p_lt_0.05": int((pv < 0.05).sum()),
+                    }
+                )
         meta = pd.DataFrame(meta)
         meta.to_csv(os.path.join(out, "04_survival", "survival_meta.csv"), index=False)
         tests["survival_meta"] = meta.round(6).to_dict("records")
@@ -589,8 +685,10 @@ def collect(good, out, cfg):
 
 def figures(out):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     d = os.path.join(out, "09_figures")
     try:
         st = pd.read_csv(os.path.join(out, "04_survival", "survival_by_project.csv"))
@@ -600,9 +698,18 @@ def figures(out):
                 continue
             fig, ax = plt.subplots(figsize=(5, 0.2 * len(g) + 1))
             y = np.arange(len(g))
-            ax.errorbar(np.exp(g.logHR_CS_adj), y, xerr=[np.exp(g.logHR_CS_adj) - np.exp(g.logHR_CS_adj - 1.96 * g.se_CS_adj),
-                                                         np.exp(g.logHR_CS_adj + 1.96 * g.se_CS_adj) - np.exp(g.logHR_CS_adj)],
-                        fmt="o", color="#B2182B", ms=3, lw=1)
+            ax.errorbar(
+                np.exp(g.logHR_CS_adj),
+                y,
+                xerr=[
+                    np.exp(g.logHR_CS_adj) - np.exp(g.logHR_CS_adj - 1.96 * g.se_CS_adj),
+                    np.exp(g.logHR_CS_adj + 1.96 * g.se_CS_adj) - np.exp(g.logHR_CS_adj),
+                ],
+                fmt="o",
+                color="#B2182B",
+                ms=3,
+                lw=1,
+            )
             ax.axvline(1, color="0.5", lw=0.7)
             ax.set_xscale("log")
             ax.set_yticks(y)
@@ -634,8 +741,16 @@ def figures(out):
 
 
 def report(out, tests, errs):
-    L = ["# Extension analyses", time.strftime("%Y-%m-%d %H:%M:%S"), "", f"Cohort errors: {len(errs)}", "",
-         "```", json.dumps(tests, indent=1, default=str)[:200000], "```"]
+    L = [
+        "# Extension analyses",
+        time.strftime("%Y-%m-%d %H:%M:%S"),
+        "",
+        f"Cohort errors: {len(errs)}",
+        "",
+        "```",
+        json.dumps(tests, indent=1, default=str)[:200000],
+        "```",
+    ]
     open(os.path.join(out, "SUMMARY.md"), "w").write("\n".join(L))
 
 

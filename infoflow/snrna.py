@@ -1,7 +1,7 @@
 """Pseudobulk profiles of single-nucleus RNA-seq (ROSMAP DLPFC; Mathys et al., 2023).
 
 The profiles (summed counts per individual and cell type) are read from files
-made earlier on the cluster. Because their exact layout can differ, the
+prepared beforehand. Because their exact layout can differ, the
 loader accepts several layouts and reports what it found:
 
   * one matrix per cell type (csv/tsv/txt[.gz], parquet, feather, npz, h5ad,
@@ -13,6 +13,7 @@ loader accepts several layouts and reports what it found:
 Cell types are pooled into broad classes: excitatory and inhibitory neurons,
 astrocytes, oligodendrocytes, OPCs, microglia and vascular cells.
 """
+
 import gzip
 import os
 import re
@@ -107,6 +108,7 @@ def _read_npz(p):
     samples = next((z[k] for k in ("individuals", "samples", "obs_names", "barcodes", "projid", "ids") if k in keys), None)
     if {"data", "indices", "indptr", "shape"} <= keys:
         from scipy.sparse import csr_matrix, csc_matrix
+
         shape = tuple(z["shape"])
         fmt = str(z["format"]) if "format" in keys else "csr"
         M = (csc_matrix if "csc" in fmt else csr_matrix)((z["data"], z["indices"], z["indptr"]), shape=shape).toarray()
@@ -127,6 +129,7 @@ def _read_npz(p):
 
 def _read_mtx(p):
     from scipy.io import mmread
+
     d = os.path.dirname(p)
     M = mmread(p).tocsr().toarray()
     side = {}
@@ -134,7 +137,9 @@ def _read_mtx(p):
         low = fn.lower()
         if any(k in low for k in ("gene", "feature", "var")) and low.endswith((".tsv", ".txt", ".csv", ".tsv.gz", ".txt.gz", ".csv.gz")):
             side["genes"] = os.path.join(d, fn)
-        if any(k in low for k in ("sample", "barcode", "obs", "individual", "column")) and low.endswith((".tsv", ".txt", ".csv", ".tsv.gz", ".txt.gz", ".csv.gz")):
+        if any(k in low for k in ("sample", "barcode", "obs", "individual", "column")) and low.endswith(
+            (".tsv", ".txt", ".csv", ".tsv.gz", ".txt.gz", ".csv.gz")
+        ):
             side["samples"] = os.path.join(d, fn)
     if len(side) < 2:
         return None
@@ -147,6 +152,7 @@ def _read_mtx(p):
 
 def _read_h5ad(p):
     import anndata
+
     a = anndata.read_h5ad(p)
     X = a.X.toarray() if hasattr(a.X, "toarray") else np.asarray(a.X)
     df = pd.DataFrame(X, index=a.obs_names.astype(str), columns=a.var_names.astype(str))
@@ -219,8 +225,9 @@ def load_pseudobulk(paths):
                 report.append({"path": p, "status": "not parsed" if df is None else "no cell class in name"})
                 continue
             out.setdefault(cls, []).append(df)
-            report.append({"path": p, "layout": "per cell type", "status": "used", "class": cls,
-                           "n_individuals": df.shape[0], "n_genes": df.shape[1]})
+            report.append(
+                {"path": p, "layout": "per cell type", "status": "used", "class": cls, "n_individuals": df.shape[0], "n_genes": df.shape[1]}
+            )
         except Exception as e:  # noqa: BLE001
             report.append({"path": p, "status": f"error: {e!r}"})
     merged = {}

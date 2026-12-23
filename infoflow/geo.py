@@ -10,6 +10,7 @@ submitters (normalized counts or normalized array intensities).
   GSE132903  Alzheimer's disease, middle temporal gyrus, Illumina array (Piras et al., 2019)
   GSE124439  ALS, frontal and motor cortex, RNA-seq (Tam et al., 2019)
 """
+
 import gzip
 import io
 import os
@@ -25,12 +26,21 @@ from .utils import LOG
 FTP = "https://ftp.ncbi.nlm.nih.gov/geo"
 
 GEO_STUDIES = {
-    "GSE64810": {"kind": "suppl_counts", "file": "GSE64810_mlhd_DESeq2_norm_counts_adjust.txt.gz",
-                 "contrasts": {"HD": "Huntington"}, "tissue": "BA9", "trait": "vonsattel grade"},
-    "GSE68719": {"kind": "suppl_counts", "file": "GSE68719_mlpd_PCG_DESeq2_norm_counts.txt.gz",
-                 "contrasts": {"PD": "Parkinson"}, "tissue": "BA9", "title_prefix": {"C": "control", "P": "PD"}},
-    "GSE33000": {"kind": "series_matrix", "platform": "GPL4372",
-                 "contrasts": {"AD": "Alzheimer", "HD": "Huntington"}, "tissue": "PFC"},
+    "GSE64810": {
+        "kind": "suppl_counts",
+        "file": "GSE64810_mlhd_DESeq2_norm_counts_adjust.txt.gz",
+        "contrasts": {"HD": "Huntington"},
+        "tissue": "BA9",
+        "trait": "vonsattel grade",
+    },
+    "GSE68719": {
+        "kind": "suppl_counts",
+        "file": "GSE68719_mlpd_PCG_DESeq2_norm_counts.txt.gz",
+        "contrasts": {"PD": "Parkinson"},
+        "tissue": "BA9",
+        "title_prefix": {"C": "control", "P": "PD"},
+    },
+    "GSE33000": {"kind": "series_matrix", "platform": "GPL4372", "contrasts": {"AD": "Alzheimer", "HD": "Huntington"}, "tissue": "PFC"},
     "GSE132903": {"kind": "series_matrix", "platform": "GPL10558", "contrasts": {"AD": "AD"}, "tissue": "MTG"},
     "GSE124439": {"kind": "raw_tar_counts", "contrasts": {"ALS": "ALS"}, "tissue": "cortex", "region_tag": "cns subregion"},
 }
@@ -110,7 +120,7 @@ def parse_series_matrix(path):
                 rows.append(line.split("\t"))
             elif line.startswith("!Sample_"):
                 parts = [p.strip('"') for p in line.split("\t")]
-                key = parts[0][len("!Sample_"):]
+                key = parts[0][len("!Sample_") :]
                 meta.setdefault(key, []).append(parts[1:])
     gsm = meta["geo_accession"][0]
     smp = pd.DataFrame({"gsm": gsm, "title": meta.get("title", [gsm])[0]})
@@ -188,7 +198,7 @@ def load_geo_study(acc, d):
         cols = {c: t2g.get(str(c)) for c in X.columns}
         X = X[[c for c, g in cols.items() if g]]
         X.columns = [cols[c] for c in X.columns]
-        T = np.log2(X.T.clip(lower=0) + 1)   # normalized counts -> log2(x + 1)
+        T = np.log2(X.T.clip(lower=0) + 1)  # normalized counts -> log2(x + 1)
     elif spec["kind"] == "series_matrix":
         T = _to_genes(expr, platform_symbols(d, spec["platform"])).T
     else:

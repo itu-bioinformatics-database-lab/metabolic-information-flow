@@ -2,6 +2,7 @@
 
 Usage: python tests/check_seaad_selftest.py <fixture folder>   (exit code 0 = passed)
 """
+
 import json
 import os
 import sys
@@ -56,5 +57,7 @@ assert all(f"SEAAD_{r}_{cls}_Dementia" in pre for r in ("DFC", "MTG") for cls in
 neu = s[s.key.str.contains("(?:excitatory|inhibitory)_Dementia$")].median_dCI
 gli = s[s.key.str.contains("(?:astrocyte|oligodendrocyte)_Dementia$")].median_dCI
 assert neu.min() > 0 and neu.min() > gli.max(), (neu.tolist(), gli.tolist())
-print("SEA-AD self-test: exact pseudobulk sums, file selection, metadata, %d case-control and %d trait rows, %d concordance rows"
-      % (len(s), len(t), len(k)))
+print(
+    "SEA-AD self-test: exact pseudobulk sums, file selection, metadata, %d case-control and %d trait rows, %d concordance rows"
+    % (len(s), len(t), len(k))
+)

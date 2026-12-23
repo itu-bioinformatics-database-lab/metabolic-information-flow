@@ -9,6 +9,7 @@ direct id -> RefMet-standardized name via Recon3D annotations / exact names
 -> rapidfuzz WRatio >=95 (Medium) / >=85 (Low)). RefMet answers are cached at
 setup time, because compute nodes may have no internet access.
 """
+
 import gzip
 import json
 import os
@@ -21,9 +22,11 @@ from .utils import LOG
 
 try:
     from rapidfuzz import fuzz, process
+
     HAVE_RAPIDFUZZ = True
 except ImportError:  # pragma: no cover
     import difflib
+
     HAVE_RAPIDFUZZ = False
 
 UNIPROT_RE = re.compile(r"^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})(-\d+)?$")
@@ -106,8 +109,13 @@ class GeneResolver:
         for a, syms in alias_count.items():
             if len(syms) == 1 and a not in self.approved:
                 self.alias[a] = next(iter(syms))
-        LOG.info("HGNC: %d approved symbols, %d unambiguous aliases, %d UniProt, %d Ensembl",
-                 len(self.approved), len(self.alias), len(self.uni2sym), len(self.ens2sym))
+        LOG.info(
+            "HGNC: %d approved symbols, %d unambiguous aliases, %d UniProt, %d Ensembl",
+            len(self.approved),
+            len(self.alias),
+            len(self.uni2sym),
+            len(self.ens2sym),
+        )
 
     def _load_uniprot(self, path):
         opener = gzip.open if path.endswith(".gz") else open
@@ -125,8 +133,12 @@ class GeneResolver:
                     self.uni2ens[acc] = [e.strip().split(".")[0].upper() for e in parts[18].split(";") if e.strip()]
                 if parts[1] and parts[1].upper().endswith("_HUMAN"):
                     self.uni2name[acc] = parts[1].upper()[:-6]
-        LOG.info("UniProt id-mapping: %d accessions with Entrez GeneID, %d with Ensembl gene, %d entry names",
-                 n, len(self.uni2ens), len(self.uni2name))
+        LOG.info(
+            "UniProt id-mapping: %d accessions with Entrez GeneID, %d with Ensembl gene, %d entry names",
+            n,
+            len(self.uni2ens),
+            len(self.uni2name),
+        )
 
     def _to_recon(self, sym):
         if not sym:
@@ -193,8 +205,12 @@ class MetaboliteResolver:
             self.syn[clear_metabolite_name(str(k))] = str(v).strip()
         self.original = {str(k): v for k, v in (original_cache or {}).items()}
         self.name_keys = list(recon.met_name_lookup.keys())
-        LOG.info("Metabolite resolver: %d RefMet names cached, %d synonyms, %d cached entries",
-                 len(self.refmet), len(self.syn), len(self.original))
+        LOG.info(
+            "Metabolite resolver: %d RefMet names cached, %d synonyms, %d cached entries",
+            len(self.refmet),
+            len(self.syn),
+            len(self.original),
+        )
 
     def resolve(self, raw):
         """Return (recon metabolite id with compartment or None, source, confidence)."""

@@ -11,6 +11,7 @@ Writes <folder>/seaad_mirror, laid out like the S3 bucket:
   meta/donor.xlsx, meta/cps.xlsx                                                 donor and CPS sheets
 and <folder>/seaad_expected.npz with the exact pseudobulk sums of three DFC donors.
 """
+
 import os
 import sys
 
@@ -26,17 +27,24 @@ sym = hg["symbol"].tolist()
 ens = hg["ensembl_gene_id"].tolist()
 G = len(sym)
 names = list(sym)
-names[5] = names[4]          # a duplicated gene name
-names[7] = ""                # a feature without a name (Ensembl ID used)
+names[5] = names[4]  # a duplicated gene name
+names[7] = ""  # a feature without a name (Ensembl ID used)
 var = pd.DataFrame({"gene_name": names, "ensembl_id": ens}, index=pd.Index(ens, name="ensembl_id_index"))
 base = rng.normal(0, 1.0, G)
 load = rng.normal(0, 0.5, G)
-SUB = {("Neuronal: Glutamatergic", "L2/3 IT"): 90, ("Neuronal: Glutamatergic", "L5 IT"): 40,
-       ("Neuronal: GABAergic", "Sst"): 45, ("Neuronal: GABAergic", "Pvalb"): 40,
-       ("Non-neuronal and Non-neural", "Astrocyte"): 70, ("Non-neuronal and Non-neural", "Oligodendrocyte"): 90,
-       ("Non-neuronal and Non-neural", "OPC"): 60, ("Non-neuronal and Non-neural", "Microglia-PVM"): 60,
-       ("Non-neuronal and Non-neural", "Endothelial"): 20, ("Non-neuronal and Non-neural", "VLMC"): 15,
-       ("Non-neuronal and Non-neural", "T Cell"): 8}
+SUB = {
+    ("Neuronal: Glutamatergic", "L2/3 IT"): 90,
+    ("Neuronal: Glutamatergic", "L5 IT"): 40,
+    ("Neuronal: GABAergic", "Sst"): 45,
+    ("Neuronal: GABAergic", "Pvalb"): 40,
+    ("Non-neuronal and Non-neural", "Astrocyte"): 70,
+    ("Non-neuronal and Non-neural", "Oligodendrocyte"): 90,
+    ("Non-neuronal and Non-neural", "OPC"): 60,
+    ("Non-neuronal and Non-neural", "Microglia-PVM"): 60,
+    ("Non-neuronal and Non-neural", "Endothelial"): 20,
+    ("Non-neuronal and Non-neural", "VLMC"): 15,
+    ("Non-neuronal and Non-neural", "T Cell"): 8,
+}
 N_D = 64
 donors = [f"H{20 + k // 40}.33.{k % 40:03d}" for k in range(N_D)]
 dem = rng.permutation(np.r_[np.ones(30), np.zeros(N_D - 30)])
@@ -100,8 +108,14 @@ def class_of(cl, sub):
         return "excitatory"
     if "GABA" in cl:
         return "inhibitory"
-    return {"Astrocyte": "astrocyte", "Oligodendrocyte": "oligodendrocyte", "OPC": "opc", "Microglia-PVM": "microglia",
-            "Endothelial": "vascular", "VLMC": "vascular"}.get(sub)
+    return {
+        "Astrocyte": "astrocyte",
+        "Oligodendrocyte": "oligodendrocyte",
+        "OPC": "opc",
+        "Microglia-PVM": "microglia",
+        "Endothelial": "vascular",
+        "VLMC": "vascular",
+    }.get(sub)
 
 
 mirror = os.path.join(root, "seaad_mirror")
@@ -118,10 +132,14 @@ for k in range(N_D):
         cls = np.array([class_of(c, s) for c, s in zip(obs.Class, obs.Subclass)], dtype=object)
         for c in set(cls) - {None}:
             expected[f"{donors[k]}|{c}"] = C[cls == c].sum(0)
-    if k in (5, 6):   # an older release of the same donor: must be ignored
+    if k in (5, 6):  # an older release of the same donor: must be ignored
         a.write_h5ad(os.path.join(dfc, f"{donors[k]}_SEAAD_DFC_RNAseq_final-nuclei.2024-02-13.h5ad"))
-a.write_h5ad(os.path.join(mirror, "PFC", "RNAseq", "previous_objects", "donor_objects", "H99.99.999_SEAAD_A9_RNAseq_final-nuclei.2024-02-13.h5ad"))
-np.savez(os.path.join(root, "seaad_expected.npz"), keys=np.array(list(expected)), sums=np.vstack(list(expected.values())), genes=np.array(names))
+a.write_h5ad(
+    os.path.join(mirror, "PFC", "RNAseq", "previous_objects", "donor_objects", "H99.99.999_SEAAD_A9_RNAseq_final-nuclei.2024-02-13.h5ad")
+)
+np.savez(
+    os.path.join(root, "seaad_expected.npz"), keys=np.array(list(expected)), sums=np.vstack(list(expected.values())), genes=np.array(names)
+)
 
 # MTG: one object for all donors (no per-donor files)
 parts = [donor_cells(k, 0.15) for k in range(N_D)]
@@ -136,15 +154,28 @@ anndata_for(obs, C, "csr").write_h5ad(os.path.join(mtg, "SEAAD_MTG_RNAseq_final-
 # donor and CPS spreadsheets (a title row above the header; Thal and the severe flag only here)
 meta = os.path.join(mirror, "meta")
 os.makedirs(meta, exist_ok=True)
-sheet = pd.DataFrame({"Donor ID": donors, "Thal phase": [f"Thal {t}" for t in thal],
-                      "Severely Affected Donor": np.where(severe == 1, "Y", "N"), "Cognitive Status": np.where(dem == 1, "Dementia", "No dementia")})
+sheet = pd.DataFrame(
+    {
+        "Donor ID": donors,
+        "Thal phase": [f"Thal {t}" for t in thal],
+        "Severely Affected Donor": np.where(severe == 1, "Y", "N"),
+        "Cognitive Status": np.where(dem == 1, "Dementia", "No dementia"),
+    }
+)
 with pd.ExcelWriter(os.path.join(meta, "donor.xlsx")) as w:
     pd.DataFrame([["SEA-AD donor metadata (synthetic)"]]).to_excel(w, index=False, header=False, startrow=0)
     sheet.to_excel(w, index=False, startrow=2)
-pd.DataFrame({"Donor ID": donors, "Global CPS": cps, "MTG CPS": np.clip(cps + rng.normal(0, 0.05, N_D), 0, 1),
-              "DFC CPS": np.clip(cps + rng.normal(0, 0.05, N_D), 0, 1)}).to_excel(os.path.join(meta, "cps.xlsx"), index=False)
+pd.DataFrame(
+    {
+        "Donor ID": donors,
+        "Global CPS": cps,
+        "MTG CPS": np.clip(cps + rng.normal(0, 0.05, N_D), 0, 1),
+        "DFC CPS": np.clip(cps + rng.normal(0, 0.05, N_D), 0, 1),
+    }
+).to_excel(os.path.join(meta, "cps.xlsx"), index=False)
 # ROSMAP-like pathway shifts on the fixture pathways (for the concordance step)
 import json  # noqa: E402
+
 rec = json.load(open(os.path.join(root, "recon3D.json")))
 pws = sorted({r.get("subsystem") for r in rec["reactions"] if r.get("subsystem")})
 rows = []

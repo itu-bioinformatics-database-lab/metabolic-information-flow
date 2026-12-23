@@ -1,4 +1,5 @@
 """Shared helpers: logging, configuration, multiple testing, I/O."""
+
 import json
 import logging
 import os
@@ -125,11 +126,25 @@ def is_healthy_label(val):
 
 
 REGIME = {
-    "breast": "Cancer", "ccRCC3": "Cancer", "ccRCC4": "Cancer", "coad": "Cancer",
-    "pdac": "Cancer", "prostat": "Cancer", "AD1": "Neuro", "AD2": "Neuro", "MCI": "Neuro",
+    "breast": "Cancer",
+    "ccRCC3": "Cancer",
+    "ccRCC4": "Cancer",
+    "coad": "Cancer",
+    "pdac": "Cancer",
+    "prostat": "Cancer",
+    "AD1": "Neuro",
+    "AD2": "Neuro",
+    "MCI": "Neuro",
 }
 DISPLAY = {
-    "breast": "Breast", "ccRCC3": "ccRCC3", "ccRCC4": "ccRCC4", "coad": "COAD",
-    "pdac": "PDAC", "prostat": "Prostate", "AD1": "AD1", "AD2": "AD2", "MCI": "MCI",
+    "breast": "Breast",
+    "ccRCC3": "ccRCC3",
+    "ccRCC4": "ccRCC4",
+    "coad": "COAD",
+    "pdac": "PDAC",
+    "prostat": "Prostate",
+    "AD1": "AD1",
+    "AD2": "AD2",
+    "MCI": "MCI",
 }
 COHORT_ORDER = ["breast", "ccRCC3", "ccRCC4", "coad", "pdac", "prostat", "AD1", "AD2", "MCI"]

@@ -1,4 +1,5 @@
 """Markdown helpers, environment record, checksums and the results archive."""
+
 import hashlib
 import os
 import platform
@@ -16,6 +17,7 @@ def md_table(df, max_rows=60, floatfmt="{:.4g}"):
         if isinstance(v, (float, np.floating)):
             return "" if np.isnan(v) else floatfmt.format(v)
         return str(v).replace("|", "/")
+
     cols = list(d.columns)
     lines = ["| " + " | ".join(map(str, cols)) + " |", "|" + "---|" * len(cols)]
     for _, r in d.iterrows():
@@ -37,6 +39,7 @@ def sha256(path, limit=None):
 
 def environment_info():
     import importlib
+
     info = {"python": platform.python_version(), "platform": platform.platform()}
     for mod in ("numpy", "pandas", "scipy", "sklearn", "networkx", "matplotlib", "rapidfuzz", "statsmodels"):
         try:

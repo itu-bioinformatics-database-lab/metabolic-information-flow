@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Write config.json (stdlib only). Locates the optional mapping
 cache, synonym file and AMP-AD clinical files under DATA_ROOT."""
+
 import argparse
 import json
 import os
@@ -8,7 +9,7 @@ import os
 
 def walk(root, proj, maxdepth):
     for dirpath, dirs, files in os.walk(root):
-        if dirpath[len(root):].count(os.sep) >= maxdepth or os.path.abspath(dirpath).startswith(os.path.abspath(proj)):
+        if dirpath[len(root) :].count(os.sep) >= maxdepth or os.path.abspath(dirpath).startswith(os.path.abspath(proj)):
             dirs[:] = []
             continue
         yield dirpath, files
@@ -32,8 +33,11 @@ def main():
                 cache.append(p)
             elif fl == "new-synonym-mapping.json":
                 syn.append(p)
-            elif fl.endswith(".csv") and dirpath[len(root):].count(os.sep) < 3 and \
-                    ("clinical" in fl or ("individual" in fl and "metadata" in fl)):
+            elif (
+                fl.endswith(".csv")
+                and dirpath[len(root) :].count(os.sep) < 3
+                and ("clinical" in fl or ("individual" in fl and "metadata" in fl))
+            ):
                 if "rosmap" in p.lower():
                     clin["ROSMAP"].append(p)
                 elif "mayo" in p.lower():
@@ -55,10 +59,16 @@ def main():
         "neuro_clinical_files": clin,
         "results_dir": os.path.join(proj, "results", "infoflow_results"),
         "zip_path": os.path.join(proj, "results", "infoflow_results.zip"),
-        "threads": a.threads, "seed": 20261209,
-        "n_perm_sample_labels": 10000, "n_perm_gene_labels": 200, "n_perm_mi": 1000,
-        "n_perm_mi_resampling": 200, "n_rewired_networks": 100, "rewire_swaps_per_edge": 10,
-        "n_resamples": 100, "n_bootstrap": 2000,
+        "threads": a.threads,
+        "seed": 20261209,
+        "n_perm_sample_labels": 10000,
+        "n_perm_gene_labels": 200,
+        "n_perm_mi": 1000,
+        "n_perm_mi_resampling": 200,
+        "n_rewired_networks": 100,
+        "rewire_swaps_per_edge": 10,
+        "n_resamples": 100,
+        "n_bootstrap": 2000,
     }
     ov = os.path.join(proj, "config_overrides.json")
     if os.path.exists(ov):
