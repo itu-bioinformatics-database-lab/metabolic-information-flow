@@ -1,0 +1,56 @@
+[
+  {
+    "dataset": "K562_gwps",
+    "n_perturbations": 10525,
+    "n_control_profiles": 585,
+    "n_genes_expressed": 8246,
+    "network": "Recon3D",
+    "status": "ok",
+    "median_reaction_compensation": 0.003489762519537809
+  },
+  {
+    "dataset": "K562_gwps",
+    "n_perturbations": 10525,
+    "n_control_profiles": 585,
+    "n_genes_expressed": 8246,
+    "network": "Human-GEM",
+    "status": "ok",
+    "median_reaction_compensation": 0.0035050096040064906
+  },
+  {
+    "dataset": "RPE1",
+    "n_perturbations": 2328,
+    "n_control_profiles": 130,
+    "n_genes_expressed": 8740,
+    "network": "Recon3D",
+    "status": "ok",
+    "median_reaction_compensation": 0.04495293116256807
+  },
+  {
+    "dataset": "RPE1",
+    "n_perturbations": 2328,
+    "n_control_profiles": 130,
+    "n_genes_expressed": 8740,
+    "network": "Human-GEM",
+    "status": "ok",
+    "median_reaction_compensation": -0.018512305157318474
+  },
+  {
+    "dataset": "K562_essential",
+    "n_perturbations": 2122,
+    "n_control_profiles": 109,
+    "n_genes_expressed": 8559,
+    "network": "Recon3D",
+    "status": "ok",
+    "median_reaction_compensation": 0.06522198728900691
+  },
+  {
+    "dataset": "K562_essential",
+    "n_perturbations": 2122,
+    "n_control_profiles": 109,
+    "n_genes_expressed": 8559,
+    "network": "Human-GEM",
+    "status": "ok",
+    "median_reaction_compensation": 0.03676574798116328
+  }
+]

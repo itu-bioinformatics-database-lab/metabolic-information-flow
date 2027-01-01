@@ -1,0 +1,73 @@
+{
+  "AD1": {
+    "rows": 194,
+    "disease": 106,
+    "control": 88,
+    "gene_features": 38492,
+    "gene_symbols": 38445,
+    "metabolite_features": 650,
+    "metabolites_shared": 650,
+    "metabolome_recognised": 194,
+    "different_persons": 194,
+    "label_against_diagnosis": {
+      "control | control": 88,
+      "disease | AD": 106
+    },
+    "sex_tested": 194,
+    "sex_agree": 193,
+    "sex_agree_if_random": 113.9,
+    "sex_genes": [
+      "RPS4Y1",
+      "DDX3Y",
+      "EIF1AY",
+      "KDM5D",
+      "UTY",
+      "USP9Y",
+      "XIST"
+    ],
+    "genes_shared": 31836,
+    "rna_tested": 100,
+    "rna_best_match_is_same_person": 100,
+    "similarity_same_person_median": 0.981,
+    "similarity_other_persons_median": 0.377,
+    "persons_in_article_paired_set": 100,
+    "persons_with_rna_in_processed": 100,
+    "pairing": "correct"
+  },
+  "MCI": {
+    "rows": 164,
+    "disease": 76,
+    "control": 88,
+    "gene_features": 38492,
+    "gene_symbols": 38445,
+    "metabolite_features": 650,
+    "metabolites_shared": 650,
+    "metabolome_recognised": 164,
+    "different_persons": 164,
+    "label_against_diagnosis": {
+      "control | control": 88,
+      "disease | MCI": 76
+    },
+    "sex_tested": 164,
+    "sex_agree": 164,
+    "sex_agree_if_random": 93.7,
+    "sex_genes": [
+      "RPS4Y1",
+      "DDX3Y",
+      "EIF1AY",
+      "KDM5D",
+      "UTY",
+      "USP9Y",
+      "XIST"
+    ],
+    "genes_shared": 31836,
+    "rna_tested": 82,
+    "rna_best_match_is_same_person": 82,
+    "similarity_same_person_median": 0.98,
+    "similarity_other_persons_median": 0.371,
+    "persons_in_article_paired_set": 82,
+    "persons_with_rna_in_processed": 82,
+    "pairing": "correct"
+  },
+  "controls_shared_by_AD1_and_MCI": 88
+}

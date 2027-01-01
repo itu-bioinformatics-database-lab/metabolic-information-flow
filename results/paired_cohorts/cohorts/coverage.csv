@@ -1,0 +1,10 @@
+Cohort,Regime,n_disease,n_control,raw_gene_features,mapped_genes,pct_of_recon_gene_entries,pct_of_recon_symbols,raw_metabolite_features,mapped_metabolites,pct_metabolites_mapped,metabolite_low_confidence_mapped,transcriptome_linear_scale
+breast,Cancer,61,47,16382,1487,66.15,78.93,536,248,46.27,262,False
+ccRCC3,Cancer,67,47,22928,1856,82.56,98.51,748,340,45.45,189,True
+ccRCC4,Cancer,52,24,23001,1857,82.61,98.57,966,410,42.44,277,True
+coad,Cancer,37,39,21634,1849,82.25,98.14,161,141,87.58,11,False
+pdac,Cancer,27,12,20032,1820,80.96,96.6,330,229,69.39,66,False
+prostat,Cancer,91,46,27827,1834,81.58,97.35,387,257,66.41,68,False
+AD1,Neuro,54,46,42814,1860,82.74,98.73,663,289,43.59,191,True
+AD2,Neuro,64,20,64253,1870,83.19,99.26,643,273,42.46,183,True
+MCI,Neuro,36,46,42814,1860,82.74,98.73,653,284,43.49,185,True

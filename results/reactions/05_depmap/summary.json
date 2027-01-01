@@ -1,0 +1,34 @@
+{
+  "Recon3D": {
+    "n_genes": 695,
+    "n_lines": 1103,
+    "median_t": 0.2787312169433766,
+    "median_t_pseudo": 0.11057589546659521,
+    "p_pseudo": 0.009950248756218905,
+    "n_selective": 134,
+    "median_t_selective": 0.6101070477074914,
+    "p_pseudo_selective": 0.01990049751243781,
+    "n_fdr": 40,
+    "frac_t_above_2": 0.14388489208633093,
+    "frac_pseudo_t_above_2": 0.07612230215827338,
+    "K_isozymes": 0.11537569691166312,
+    "K_isozymes_pseudo": 0.07424243951378402,
+    "K_p_pseudo": 0.04878048780487805
+  },
+  "Human-GEM": {
+    "n_genes": 1077,
+    "n_lines": 1103,
+    "median_t": 0.2177306921043537,
+    "median_t_pseudo": 0.11304356656420975,
+    "p_pseudo": 0.029850746268656716,
+    "n_selective": 214,
+    "median_t_selective": 0.3527282753876261,
+    "p_pseudo_selective": 0.12935323383084577,
+    "n_fdr": 37,
+    "frac_t_above_2": 0.12256267409470752,
+    "frac_pseudo_t_above_2": 0.07750696378830084,
+    "K_isozymes": 0.13622106005445378,
+    "K_isozymes_pseudo": 0.09137685894515818,
+    "K_p_pseudo": 0.04878048780487805
+  }
+}

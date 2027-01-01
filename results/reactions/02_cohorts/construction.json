@@ -1,0 +1,361 @@
+{
+  "cohorts": [
+    {
+      "study": "ROSMAP",
+      "layer": "transcriptomics",
+      "tissue": "DLPFC",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 136,
+      "contrast": "AD",
+      "n_disease": 58,
+      "n_control": 57,
+      "status": "used"
+    },
+    {
+      "study": "ROSMAP",
+      "layer": "transcriptomics",
+      "tissue": "DLPFC",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 136,
+      "contrast": "MCI",
+      "n_disease": 45,
+      "n_control": 57,
+      "status": "used"
+    },
+    {
+      "study": "ROSMAP",
+      "layer": "proteomics",
+      "tissue": "DLPFC",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 80,
+      "contrast": "AD",
+      "n_disease": 90,
+      "n_control": 128,
+      "status": "used"
+    },
+    {
+      "study": "ROSMAP",
+      "layer": "proteomics",
+      "tissue": "DLPFC",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 80,
+      "contrast": "MCI",
+      "n_disease": 76,
+      "n_control": 128,
+      "status": "used"
+    },
+    {
+      "study": "MayoRNASeq",
+      "layer": "transcriptomics",
+      "tissue": "TCX",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 84,
+      "contrast": "AD",
+      "n_disease": 18,
+      "n_control": 58,
+      "status": "used"
+    },
+    {
+      "study": "MayoRNASeq",
+      "layer": "transcriptomics",
+      "tissue": "TCX",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 84,
+      "contrast": "MCI",
+      "n_disease": 0,
+      "n_control": 58,
+      "status": "too few samples"
+    },
+    {
+      "study": "MayoRNASeq",
+      "layer": "proteomics",
+      "tissue": "TCX",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 84,
+      "contrast": "AD",
+      "n_disease": 18,
+      "n_control": 9,
+      "status": "too few samples"
+    },
+    {
+      "study": "MayoRNASeq",
+      "layer": "proteomics",
+      "tissue": "TCX",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 84,
+      "contrast": "MCI",
+      "n_disease": 0,
+      "n_control": 9,
+      "status": "too few samples"
+    },
+    {
+      "study": "FreshMicro",
+      "layer": "transcriptomics",
+      "tissue": "microglia",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 0,
+      "contrast": "AD",
+      "n_disease": 37,
+      "n_control": 42,
+      "status": "used"
+    },
+    {
+      "study": "FreshMicro",
+      "layer": "transcriptomics",
+      "tissue": "microglia",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 0,
+      "contrast": "MCI",
+      "n_disease": 2,
+      "n_control": 42,
+      "status": "too few samples"
+    },
+    {
+      "study": "MCSA",
+      "layer": "transcriptomics",
+      "tissue": "blood",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 0,
+      "contrast": "AD",
+      "n_disease": 1,
+      "n_control": 185,
+      "status": "too few samples"
+    },
+    {
+      "study": "MCSA",
+      "layer": "transcriptomics",
+      "tissue": "blood",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 0,
+      "contrast": "MCI",
+      "n_disease": 34,
+      "n_control": 185,
+      "status": "used"
+    },
+    {
+      "study": "ACOM",
+      "layer": "transcriptomics",
+      "tissue": "organoid",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 0,
+      "contrast": "AD",
+      "n_disease": 10,
+      "n_control": 10,
+      "status": "too few samples"
+    },
+    {
+      "study": "ACOM",
+      "layer": "transcriptomics",
+      "tissue": "organoid",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 0,
+      "contrast": "MCI",
+      "n_disease": 0,
+      "n_control": 10,
+      "status": "too few samples"
+    },
+    {
+      "study": "Banner",
+      "layer": "proteomics",
+      "tissue": "brain",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 0,
+      "contrast": "AD",
+      "n_disease": 98,
+      "n_control": 100,
+      "status": "used"
+    },
+    {
+      "study": "Banner",
+      "layer": "proteomics",
+      "tissue": "brain",
+      "label_column": "diagnosis",
+      "excluded_discovery_samples": 0,
+      "contrast": "MCI",
+      "n_disease": 0,
+      "n_control": 100,
+      "status": "too few samples"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "FP",
+      "contrast": "AD",
+      "n_disease": 127,
+      "n_control": 47,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "used"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "FP",
+      "contrast": "MCI",
+      "n_disease": 0,
+      "n_control": 47,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "too few samples"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "IFG",
+      "contrast": "AD",
+      "n_disease": 124,
+      "n_control": 43,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "used"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "IFG",
+      "contrast": "MCI",
+      "n_disease": 0,
+      "n_control": 43,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "too few samples"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "PHG",
+      "contrast": "AD",
+      "n_disease": 112,
+      "n_control": 43,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "used"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "PHG",
+      "contrast": "MCI",
+      "n_disease": 0,
+      "n_control": 43,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "too few samples"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "STG",
+      "contrast": "AD",
+      "n_disease": 124,
+      "n_control": 43,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "used"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "STG",
+      "contrast": "MCI",
+      "n_disease": 0,
+      "n_control": 43,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "too few samples"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "prefrontal_cortex",
+      "contrast": "AD",
+      "n_disease": 9,
+      "n_control": 1,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "too few samples"
+    },
+    {
+      "study": "MSBB",
+      "tissue": "prefrontal_cortex",
+      "contrast": "MCI",
+      "n_disease": 0,
+      "n_control": 1,
+      "linked_fraction": 0.999,
+      "excluded_paired_specimens": 0,
+      "status": "too few samples"
+    },
+    {
+      "study": "GSE64810",
+      "contrast": "HD",
+      "region": null,
+      "n_disease": 20,
+      "n_control": 49,
+      "status": "used"
+    },
+    {
+      "study": "GSE68719",
+      "contrast": "PD",
+      "region": null,
+      "n_disease": 29,
+      "n_control": 44,
+      "status": "used"
+    },
+    {
+      "study": "GSE33000",
+      "contrast": "AD",
+      "region": null,
+      "n_disease": 310,
+      "n_control": 157,
+      "status": "used"
+    },
+    {
+      "study": "GSE33000",
+      "contrast": "HD",
+      "region": null,
+      "n_disease": 157,
+      "n_control": 157,
+      "status": "used"
+    },
+    {
+      "study": "GSE132903",
+      "contrast": "AD",
+      "region": null,
+      "n_disease": 97,
+      "n_control": 98,
+      "status": "used"
+    },
+    {
+      "study": "GSE124439",
+      "contrast": "ALS",
+      "region": "frontal",
+      "n_disease": 63,
+      "n_control": 9,
+      "status": "too few samples"
+    },
+    {
+      "study": "GSE124439",
+      "contrast": "ALS",
+      "region": "motor",
+      "n_disease": 48,
+      "n_control": 6,
+      "status": "too few samples"
+    }
+  ],
+  "traits": [
+    {
+      "cohort": "ROSMAP bulk",
+      "n": 325,
+      "n_with_braak": 325
+    },
+    {
+      "cohort": "MSBB FP",
+      "n": 281
+    },
+    {
+      "cohort": "MSBB IFG",
+      "n": 273
+    },
+    {
+      "cohort": "MSBB PHG",
+      "n": 244
+    },
+    {
+      "cohort": "MSBB STG",
+      "n": 273
+    }
+  ],
+  "loading_errors": {},
+  "n_entries": 38
+}
