@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article below."
+title: "metabolic-information-flow"
+abstract: >-
+  Analysis of how variability between individuals is transmitted from the transcriptome to
+  metabolism through gene-protein-reaction rules: bounds and gain of the reaction layer,
+  redundancy of isozymes, and gene-metabolite dependence by network distance, in tumors
+  and neurodegenerative diseases.
+type: software
+authors:
+  - family-names: Kara
+    given-names: Kaan
+    affiliation: Istanbul Technical University
+    orcid: "https://orcid.org/0009-0007-0789-4077"
+    email: karak26@itu.edu.tr
+  - family-names: Cakmak
+    given-names: Ali
+    affiliation: Istanbul Technical University
+    orcid: "https://orcid.org/0000-0002-1382-6130"
+    email: ali.cakmak@itu.edu.tr
+repository-code: "https://github.com/itu-bioinformatics-database-lab/metabolic-information-flow"
+license: MIT
+version: 2.0.0
+keywords:
+  - metabolic networks
+  - information theory
+  - mutual information
+  - canalization
+  - multi-omics
+  - isozymes
+  - gene-protein-reaction rules
+  - Recon3D
+  - single-nucleus RNA-seq
+  - Alzheimer's disease
+  - cancer
+preferred-citation:
+  type: article
+  title: "Topological Signatures of Biological Information Flow in Diseases"
+  authors:
+    - family-names: Kara
+      given-names: Kaan
+      orcid: "https://orcid.org/0009-0007-0789-4077"
+    - family-names: Cakmak
+      given-names: Ali
+      orcid: "https://orcid.org/0000-0002-1382-6130"
+  journal: "IEEE Transactions on Computational Biology and Bioinformatics"

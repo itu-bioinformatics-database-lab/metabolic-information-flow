@@ -1,0 +1,8 @@
+{
+  "orig_config": "/path/to/work/config.json",
+  "results_dir": "/path/to/work/results/seaad",
+  "zip_path": "/path/to/work/results/seaad.zip",
+  "data_dir": "/path/to/work/data/seaad",
+  "threads": 32,
+  "dl_workers": 8
+}
